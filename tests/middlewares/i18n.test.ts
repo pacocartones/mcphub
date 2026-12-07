@@ -23,3 +23,24 @@ test('keeps the request language available to credential errors', async () => {
   });
   expect(message).toBe('服务器“amap”需要个人凭据。请在控制台 → 凭据中绑定所有必需字段。');
 });
+
+const runMiddleware = (query: Record<string, unknown>, headers: Record<string, string> = {}) => {
+  const req = { headers, query } as unknown as Request;
+  const next = jest.fn();
+  i18nMiddleware(req, {} as Response, next);
+  return { language: (req as any).language as string, next };
+};
+
+test.each([
+  ['repeated', { lang: ['fr', 'en'] }],
+  ['nested', { lang: { code: 'fr' } }],
+])('ignores a %s lang query parameter instead of throwing', (_kind, query) => {
+  const { language, next } = runMiddleware(query, { 'accept-language': 'zh-CN,zh;q=0.9' });
+  expect(next).toHaveBeenCalledTimes(1);
+  expect(language).toBe('zh');
+});
+
+test('still uses a single lang query parameter', () => {
+  const { language } = runMiddleware({ lang: 'zh' });
+  expect(language).toBe('zh');
+});
