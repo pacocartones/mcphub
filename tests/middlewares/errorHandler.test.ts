@@ -26,6 +26,10 @@ const buildApp = (): express.Application => {
   app.get('/boom', () => {
     throw new Error('database password is wrong');
   });
+  app.get('/forbidden', () => {
+    // A 4xx status without `expose` is not a client-safe error; its message stays internal.
+    throw Object.assign(new Error('token store path is /var/lib/mcphub'), { status: 403 });
+  });
   app.use(errorHandler);
   return app;
 };
@@ -49,10 +53,18 @@ describe('errorHandler', () => {
 
     expect(res.status).toBe(413);
     expect(res.body.success).toBe(false);
+    expect(res.body.message).toBe('request entity too large');
   });
 
   it('keeps a generic 500 for errors thrown by handlers', async () => {
     const res = await request(buildApp()).get('/boom');
+
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ success: false, message: 'Internal server error' });
+  });
+
+  it('keeps a generic 500 for a 4xx error that is not marked as exposable', async () => {
+    const res = await request(buildApp()).get('/forbidden');
 
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ success: false, message: 'Internal server error' });
