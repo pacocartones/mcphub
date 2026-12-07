@@ -1,0 +1,64 @@
+name: radar
+# Bug-family radar. Read-only ast-grep scans of public upstream repositories,
+# reliability families only. The log prints counts; the hit list goes to a one-day artifact.
+on:
+  push:
+    branches: ["pc/radar-*"]
+permissions:
+  contents: read
+concurrency:
+  group: radar
+  cancel-in-progress: true
+env:
+  TS_REPOS: "cheaper-inference/OmniRoute samanhappy/mcphub punkpeye/fastmcp punkpeye/mcp-proxy ax-llm/ax promptfoo/promptfoo openlit/openlit musistudio/claude-code-router EventSource/eventsource"
+  AST_GREP_VERSION: "0.51.3"
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install ast-grep
+        run: |
+          npm install --global --silent "@ast-grep/cli@$AST_GREP_VERSION"
+          ast-grep --version
+      - name: Make TSX and JavaScript copies of the rules
+        run: |
+          cd sg/rules
+          for f in *.yml; do
+            for lang in Tsx JavaScript; do
+              sed -e "s/^language: TypeScript/language: $lang/" -e "s/^id: \(.*\)/id: \1-$lang/" "$f" > "${f%.yml}.$lang.yml"
+            done
+          done
+      - name: Fixture self-check (fails the run if the rules or filters drift)
+        run: |
+          mkdir -p out
+          (cd sg && ast-grep scan --json=stream ../fixtures) > out/fixtures.jsonl
+          python3 radar.py selfcheck out/fixtures.jsonl fixtures
+      - name: Clone targets (shallow, upstream default branch)
+        run: |
+          mkdir -p targets
+          for r in $TS_REPOS; do
+            d="targets/${r//\//__}"
+            git clone --quiet --depth 1 "https://github.com/$r.git" "$d"
+            echo "$r $(git -C "$d" rev-parse HEAD) $(git -C "$d" log -1 --format=%cI)" | tee -a out/targets.txt
+          done
+      - name: Scan (counts only in the log)
+        run: |
+          : > out/hits.tsv
+          for r in $TS_REPOS; do
+            d="targets/${r//\//__}"
+            (cd sg && ast-grep scan --json=stream "../$d" 2>/dev/null) > "out/scan.jsonl" || true
+            python3 radar.py summarize "$r" out/scan.jsonl out/hits.tsv
+          done
+          rm out/scan.jsonl out/fixtures.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: radar
+          path: out/
+          retention-days: 1

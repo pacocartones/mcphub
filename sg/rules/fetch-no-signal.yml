@@ -1,0 +1,7 @@
+id: fetch-no-signal
+language: TypeScript
+severity: info
+message: fetch with no options object, so no AbortSignal (bug family 1, timeout/abort hang)
+ignores: ["**/*.test.*", "**/*.spec.*", "**/test/**", "**/tests/**", "**/__tests__/**", "**/e2e/**", "**/examples/**", "**/docs/**"]
+rule:
+  pattern: fetch($A)

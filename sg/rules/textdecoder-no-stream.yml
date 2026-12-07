@@ -1,0 +1,18 @@
+id: textdecoder-no-stream
+language: TypeScript
+severity: info
+message: TextDecoder.decode(chunk) in a loop or data handler without {stream:true} (bug family 5, UTF-8 split)
+ignores: ["**/*.test.*", "**/*.spec.*", "**/test/**", "**/tests/**", "**/__tests__/**", "**/e2e/**", "**/examples/**", "**/docs/**"]
+rule:
+  all:
+    - pattern: $D.decode($C)
+    - inside:
+        stopBy: end
+        any:
+          - kind: for_in_statement
+          - kind: while_statement
+          - pattern: $S.on("data", $$$)
+          - pattern: $S.on('data', $$$)
+constraints:
+  D:
+    regex: (?i)decoder

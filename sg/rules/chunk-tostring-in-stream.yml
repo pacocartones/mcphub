@@ -1,0 +1,17 @@
+id: chunk-tostring-in-stream
+language: TypeScript
+severity: info
+message: chunk.toString() per chunk of a stream (bug family 5, UTF-8 split)
+ignores: ["**/*.test.*", "**/*.spec.*", "**/test/**", "**/tests/**", "**/__tests__/**", "**/e2e/**", "**/examples/**", "**/docs/**"]
+rule:
+  all:
+    - pattern: $C.toString($$$)
+    - inside:
+        stopBy: end
+        any:
+          - pattern: $S.on("data", $$$)
+          - pattern: $S.on('data', $$$)
+          - kind: for_in_statement
+constraints:
+  C:
+    regex: ^(chunk|data|buf|buffer|c|d)$
