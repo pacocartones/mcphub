@@ -7,4 +7,4 @@ rule:
   pattern: $B += $D.decode($$$).replace($RE, $$$)
 constraints:
   RE:
-    regex: '\r'
+    regex: '\\r'

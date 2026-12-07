@@ -28,4 +28,4 @@ rule:
               has: { stopBy: end, pattern: $X.pop() }
 constraints:
   SEP:
-    regex: ^(['"`]\n(\n)?['"`]|/\n(\n)?/)$
+    regex: ^(['"`]\\n(\\n)?['"`]|/\\n(\\n)?/)$
