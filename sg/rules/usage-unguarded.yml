@@ -1,0 +1,23 @@
+id: usage-unguarded
+language: TypeScript
+severity: info
+message: reads .usage.<field> without a guard (openlit P5-1 / P5-4 shape)
+ignores: ["**/*.test.*", "**/*.spec.*", "**/test/**", "**/tests/**", "**/__tests__/**", "**/e2e/**", "**/examples/**", "**/docs/**"]
+rule:
+  all:
+    - pattern: $R.usage.$F
+    - not:
+        inside:
+          stopBy: end
+          kind: if_statement
+          has: { field: condition, regex: usage }
+    - not:
+        inside:
+          stopBy: end
+          kind: ternary_expression
+          has: { field: condition, regex: usage }
+    - not:
+        inside:
+          stopBy: end
+          kind: binary_expression
+          regex: 'usage\s*&&'

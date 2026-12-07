@@ -1,0 +1,68 @@
+name: radar
+# Internal radar (303 hunt, 2026-12-07). Read-only ast-grep scans of public upstream
+# repositories for reliability bug families; hits go to a short-lived artifact, the log prints only counts.
+on:
+  push:
+    branches: ["pc/radar-*"]
+permissions:
+  contents: read
+concurrency:
+  group: radar
+  cancel-in-progress: true
+env:
+  TS_REPOS: "open-telemetry/opentelemetry-js-contrib apify/mcpc samanhappy/mcphub punkpeye/fastmcp cheaper-inference/OmniRoute openlit/openlit"
+  PY_REPOS: "rthalley/dnspython openlit/openlit"
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install ast-grep
+        run: |
+          npm install --global --silent @ast-grep/cli
+          ast-grep --version
+      - name: Clone targets (shallow, upstream default branch)
+        run: |
+          mkdir -p targets out
+          for r in $TS_REPOS $PY_REPOS; do
+            d="targets/${r//\//__}"
+            [ -d "$d" ] && continue
+            git clone --quiet --depth 1 "https://github.com/$r.git" "$d"
+            echo "$r $(git -C "$d" rev-parse HEAD) $(git -C "$d" log -1 --format=%cI)" | tee -a out/targets.txt
+          done
+      - name: Make TSX and JavaScript copies of the TypeScript rules
+        run: |
+          cd sg/rules
+          for f in $(grep -l '^language: TypeScript' *.yml); do
+            for lang in Tsx JavaScript; do
+              sed -e "s/^language: TypeScript/language: $lang/" -e "s/^id: \(.*\)/id: \1-$lang/" "$f" > "${f%.yml}.$lang.yml"
+            done
+          done
+      - name: Rule self-test on fixtures (positive 7 hits, negative 0)
+        run: |
+          cd sg
+          pos=$(ast-grep scan --json=stream ../fixtures/ts/positive.ts ../fixtures/py/positive.py | tee /dev/stderr | wc -l)
+          neg=$(ast-grep scan --json=stream ../fixtures/ts/negative.ts ../fixtures/py/negative.py | tee /dev/stderr | wc -l)
+          echo "positive=$pos negative=$neg"
+          [ "$pos" = 7 ] && [ "$neg" = 0 ]
+      - name: ast-grep scan
+        run: |
+          for r in $TS_REPOS $PY_REPOS; do
+            d="targets/${r//\//__}"
+            f="out/sg__${r//\//__}.jsonl"
+            [ -f "$f" ] && continue
+            (cd sg && ast-grep scan --json=stream "../$d" > "../$f" 2>/dev/null) || true
+            echo "$r hits=$(wc -l < "$f")"
+            jq -r '.ruleId | sub("-(Tsx|JavaScript)$"; "")' "$f" | sort | uniq -c | sed 's/^/    /'
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: radar-results
+          path: out/
+          retention-days: 3

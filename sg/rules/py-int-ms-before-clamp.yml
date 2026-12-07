@@ -1,0 +1,11 @@
+id: py-int-ms-before-clamp
+language: Python
+severity: info
+message: int(x * 1000) converts before any range check (huge finite floats overflow to inf; filelock C1 family)
+ignores: ["**/tests/**", "**/test/**", "**/test_*.py", "**/*_test.py", "**/examples/**", "**/docs/**"]
+rule:
+  any:
+    - pattern: int($X * 1000)
+    - pattern: int($X * 1000.0)
+    - pattern: int($X * 1e3)
+    - pattern: int(1000 * $X)

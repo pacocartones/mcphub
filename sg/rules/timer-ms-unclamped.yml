@@ -1,0 +1,17 @@
+id: timer-ms-unclamped
+language: TypeScript
+severity: info
+message: seconds-to-ms passed to setTimeout/setInterval without Math.min (delays above 2^31-1 ms fire at once; filelock C1 family)
+ignores: ["**/*.test.*", "**/*.spec.*", "**/test/**", "**/tests/**", "**/__tests__/**", "**/e2e/**", "**/examples/**", "**/docs/**"]
+rule:
+  all:
+    - pattern: $X * 1000
+    - inside:
+        stopBy: end
+        any:
+          - pattern: setTimeout($$$)
+          - pattern: setInterval($$$)
+    - not:
+        inside:
+          stopBy: end
+          pattern: Math.min($$$)

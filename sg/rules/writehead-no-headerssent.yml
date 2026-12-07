@@ -1,0 +1,20 @@
+id: writehead-no-headerssent
+language: TypeScript
+severity: info
+message: writeHead in a function that never checks headersSent (bug family 8, missing state guard)
+ignores: ["**/*.test.*", "**/*.spec.*", "**/test/**", "**/tests/**", "**/__tests__/**", "**/e2e/**", "**/examples/**", "**/docs/**"]
+rule:
+  all:
+    - pattern: $R.writeHead($$$)
+    - not:
+        inside:
+          stopBy: end
+          any:
+            - kind: function_declaration
+              has: { regex: headersSent, stopBy: end }
+            - kind: arrow_function
+              has: { regex: headersSent, stopBy: end }
+            - kind: method_definition
+              has: { regex: headersSent, stopBy: end }
+            - kind: function_expression
+              has: { regex: headersSent, stopBy: end }

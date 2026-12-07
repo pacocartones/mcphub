@@ -1,0 +1,17 @@
+id: sse-split-lf-only
+language: TypeScript
+severity: info
+message: split on \n only in a file that parses SSE (CRLF split, ax 961 / OmniRoute 22393 shape)
+ignores: ["**/*.test.*", "**/*.spec.*", "**/test/**", "**/tests/**", "**/__tests__/**", "**/e2e/**", "**/examples/**", "**/docs/**"]
+rule:
+  all:
+    - pattern: $S.split($SEP)
+    - inside:
+        kind: program
+        stopBy: end
+        has:
+          stopBy: end
+          regex: 'text/event-stream|data:'
+constraints:
+  SEP:
+    regex: ^(['"`]\\n(\\n)?['"`]|/\\n(\\n)?/)$
