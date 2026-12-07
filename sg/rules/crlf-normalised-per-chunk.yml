@@ -1,0 +1,10 @@
+id: crlf-normalised-per-chunk
+language: TypeScript
+severity: info
+message: CRLF replaced on each decoded chunk before buffering; a \r\n pair split across reads survives (bug family 5)
+ignores: ["**/*.test.*", "**/*.spec.*", "**/test/**", "**/tests/**", "**/__tests__/**", "**/e2e/**", "**/examples/**", "**/docs/**"]
+rule:
+  pattern: $B += $D.decode($$$).replace($RE, $$$)
+constraints:
+  RE:
+    regex: '\r'

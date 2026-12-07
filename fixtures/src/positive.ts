@@ -21,3 +21,21 @@ function b(stream: any, res: any) {
 function c(result: any) {
   return result.usage.prompt_tokens; // HIT usage-unguarded
 }
+async function d(reader: any, decoder: TextDecoder) {
+  let buffer = "";
+  const { value } = await reader.read();
+  buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n"); // HIT crlf-normalised-per-chunk
+  const lines = buffer.split("\n");
+  buffer = lines.pop() ?? "";
+  return lines;
+}
+async function e(reader: any, decoder: TextDecoder) {
+  let buffer = "";
+  const { value } = await reader.read();
+  buffer += decoder // HIT crlf-normalised-per-chunk
+    .decode(value, { stream: true })
+    .replace(/\r\n|\r/g, "\n");
+  const lines = buffer.split("\n");
+  buffer = lines.pop() ?? "";
+  return lines;
+}

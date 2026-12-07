@@ -1,7 +1,7 @@
 id: sse-split-lf-only
 language: TypeScript
 severity: info
-message: split on \n only in a file that parses SSE (CRLF split, ax 961 / OmniRoute 22393 shape)
+message: split on \n only, with no .pop() carry-over in the function, in a file that parses SSE (CRLF split)
 ignores: ["**/*.test.*", "**/*.spec.*", "**/test/**", "**/tests/**", "**/__tests__/**", "**/e2e/**", "**/examples/**", "**/docs/**"]
 rule:
   all:
@@ -12,6 +12,20 @@ rule:
         has:
           stopBy: end
           regex: 'text/event-stream|data:'
+    # A reader that keeps the last partial line (`buf = lines.pop()`) is an NDJSON/SSE reader done right
+    # for LF; its CRLF bug, if any, is the per-chunk replace that crlf-normalised-per-chunk finds.
+    - not:
+        inside:
+          stopBy: end
+          any:
+            - kind: function_declaration
+              has: { stopBy: end, pattern: $X.pop() }
+            - kind: arrow_function
+              has: { stopBy: end, pattern: $X.pop() }
+            - kind: method_definition
+              has: { stopBy: end, pattern: $X.pop() }
+            - kind: function_expression
+              has: { stopBy: end, pattern: $X.pop() }
 constraints:
   SEP:
-    regex: ^(['"`]\\n(\\n)?['"`]|/\\n(\\n)?/)$
+    regex: ^(['"`]\n(\n)?['"`]|/\n(\n)?/)$

@@ -23,3 +23,12 @@ function c(result: any) {
   const t = result.usage ? result.usage.total_tokens : 0;
   return (result.usage && result.usage.completion_tokens) || t || result.usage?.x;
 }
+async function d(reader: any, decoder: TextDecoder) {
+  // the fixed shapes: CRLF normalised on the whole buffer, LF split with a carry-over
+  let buffer = "";
+  const { value } = await reader.read();
+  buffer = (buffer + decoder.decode(value, { stream: true })).replace(/\r\n/g, "\n");
+  const lines = buffer.split("\n");
+  buffer = lines.pop() ?? "";
+  return lines.filter((line) => line.startsWith("data:"));
+}
