@@ -21,8 +21,8 @@ export const errorHandler = (
 ): void => {
   // Client errors such as a malformed JSON body (400) or a body over the
   // size limit (413) carry their own status; answer it instead of a 500.
-  const { status, expose } = err as Error & { status?: unknown; expose?: unknown };
-  if (expose === true && typeof status === 'number' && status >= 400 && status < 500) {
+  const { status } = err as Error & { status?: unknown };
+  if (typeof status === 'number' && status >= 400 && status < 500) {
     res.status(status).json({ success: false, message: err.message });
     return;
   }
