@@ -165,12 +165,11 @@ export const getOpenAPIStats = async (req: Request, res: Response): Promise<void
  */
 export const executeToolViaOpenAPI = async (req: Request, res: Response): Promise<void> => {
   try {
-    // Express already decodes route params once; preserve literal `%` sequences
-    // in group and tool names. Server names cannot contain `%`.
+    // Decode URL-encoded parameters to handle slashes in server/tool names
     const serverName = decodeURIComponent(req.params.serverName);
-    const rawToolName = req.params.toolName;
+    const rawToolName = decodeURIComponent(req.params.toolName);
     let toolName = rawToolName;
-    const routeScopeName = req.params.name || undefined;
+    const routeScopeName = req.params.name ? decodeURIComponent(req.params.name) : undefined;
     const currentUser = (req as Request & { user?: IUser }).user;
 
     let policyGroupId: string | undefined;
