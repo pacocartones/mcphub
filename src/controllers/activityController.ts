@@ -31,7 +31,7 @@ function applyDateFilters(req: Request, res: Response, filter: IActivityFilter):
     if (!req.query[key]) continue;
     const date = parseIsoDate(req.query[key]);
     if (!date) {
-      res.status(400).json({ success: false, message: `Invalid ${key}` });
+      res.status(400).json({ success: false, message: `Invalid date: ${key}` });
       return false;
     }
     filter[key] = date;
