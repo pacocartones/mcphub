@@ -1,0 +1,32 @@
+name: fork-proof
+
+# Fork-only proof runner (303 decision 0024 Q5). Never sent upstream.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: commit sha to test
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - run: git log -1 --format='tested %H %s'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - name: lint
+        run: pnpm lint
+      - name: type check
+        run: pnpm backend:build
+      - name: tests
+        run: pnpm test:ci
