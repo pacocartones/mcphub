@@ -160,9 +160,7 @@ export const createOnDemandLifecycle = (dependencies: OnDemandLifecycleDependenc
       return;
     }
 
-    // Default 5 minutes. Node fires a timer whose delay exceeds 2^31 - 1 ms
-    // after 1 ms, so cap it.
-    const idleMs = Math.min(serverInfo.config.idleTimeoutMs ?? 300_000, 2_147_483_647);
+    const idleMs = serverInfo.config.idleTimeoutMs ?? 300_000; // default 5 minutes
     serverInfo.idleTimeoutId = setTimeout(() => {
       if (serverInfo.status === 'connected') {
         shutdownOnDemandServer(serverInfo);

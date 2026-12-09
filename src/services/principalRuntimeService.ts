@@ -306,10 +306,9 @@ export class PrincipalRuntimeService {
     const release = () => {
       held.active -= 1;
       if (held.active === 0 && held.valid) {
-        // Node fires a timer whose delay exceeds 2^31 - 1 ms after 1 ms, so cap it.
         const idleMs =
           definition.idleTimeoutMs && definition.idleTimeoutMs > 0
-            ? Math.min(definition.idleTimeoutMs, 2_147_483_647)
+            ? definition.idleTimeoutMs
             : 300_000;
         held.timer = setTimeout(() => {
           const info = held.info;
