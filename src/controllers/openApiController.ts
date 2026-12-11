@@ -97,7 +97,6 @@ const runWithApiRequestContext = <T>(
  */
 export const getOpenAPISpec = async (req: Request, res: Response): Promise<void> => {
   try {
-    const servers = queryString(req.query.servers);
     const options: OpenAPIGenerationOptions = {
       title: queryString(req.query.title),
       description: queryString(req.query.description),
@@ -105,7 +104,7 @@ export const getOpenAPISpec = async (req: Request, res: Response): Promise<void>
       serverUrl: queryString(req.query.serverUrl),
       includeDisabledTools: req.query.includeDisabled === 'true',
       groupFilter: queryString(req.query.group),
-      serverFilter: servers ? servers.split(',') : undefined,
+      serverFilter: req.query.servers ? (req.query.servers as string).split(',') : undefined,
     };
 
     const openApiSpec = await runWithApiRequestContext(req, () => generateOpenAPISpec(options));
