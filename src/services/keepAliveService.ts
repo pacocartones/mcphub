@@ -2,7 +2,6 @@ import { SSEClientTransport, StreamableHTTPClientTransport } from '../clients/mc
 import { ServerInfo, ServerConfig } from '../types/index.js';
 import { formatErrorForLogging } from '../utils/serialization.js';
 import { logger } from '../utils/logger.js';
-import { MAX_TIMEOUT_MS } from '../utils/longTimeout.js';
 
 export interface KeepAliveOptions {
   enabled?: boolean;
@@ -77,8 +76,8 @@ export const setupClientKeepAlive = async (
   const enabled = serverConfig.enableKeepAlive === true;
   if (!enabled) return;
 
-  // Default interval: 60 seconds. A longer delay than MAX_TIMEOUT_MS would fire every 1 ms.
-  const interval = Math.min(serverConfig.keepAliveInterval || 60000, MAX_TIMEOUT_MS);
+  // Default interval: 60 seconds
+  const interval = serverConfig.keepAliveInterval || 60000;
   let isChecking = false;
 
   const isHealthCheckCurrent = (activeClient: NonNullable<ServerInfo['client']>): boolean =>
