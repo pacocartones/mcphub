@@ -65,9 +65,9 @@ export const getAllRegistryServers = async (req: Request, res: Response): Promis
  */
 export const getRegistryServerVersions = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { serverName } = req.query;
+    const serverName = req.query.serverName as string;
 
-    if (typeof serverName !== 'string' || !serverName) {
+    if (!serverName) {
       res.status(400).json({
         success: false,
         message: 'Server name is required',
@@ -119,9 +119,10 @@ export const getRegistryServerVersions = async (req: Request, res: Response): Pr
  */
 export const getRegistryServerVersion = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { serverName, version } = req.query;
+    const serverName = req.query.serverName as string;
+    const version = req.query.version as string;
 
-    if (typeof serverName !== 'string' || !serverName || typeof version !== 'string' || !version) {
+    if (!serverName || !version) {
       res.status(400).json({
         success: false,
         message: 'Server name and version are required',
