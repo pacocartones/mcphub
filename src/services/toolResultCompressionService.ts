@@ -9,7 +9,6 @@ import { countTokens } from '../utils/tokenCost.js';
 import { getCachedSystemConfig } from '../utils/systemConfigCache.js';
 import { getSystemConfigDao } from '../dao/index.js';
 import { logger } from '../utils/logger.js';
-import { sliceAtCodePoint, sliceLastAtCodePoint } from '../utils/tokenTruncation.js';
 
 export const DEFAULT_BINARY_PAYLOAD_MAX_TOKENS = 25000;
 const MAX_EXCLUDED_SERVERS = 200;
@@ -327,8 +326,7 @@ const summarizeObject = (
         totalItems: entryValue.length,
       };
     } else if (typeof entryValue === 'string' && entryValue.length > 280) {
-      const head = sliceAtCodePoint(entryValue, 180);
-      output[key] = `${head} ... ${sliceLastAtCodePoint(entryValue, 80)}`;
+      output[key] = `${entryValue.slice(0, 180)} ... ${entryValue.slice(-80)}`;
     } else {
       output[key] = entryValue;
     }
@@ -566,9 +564,9 @@ const fitToTokenBudget = async (text: string, maxOutputTokens: number): Promise<
   }
 
   const maxChars = maxOutputTokens * 4;
-  const start = sliceAtCodePoint(text, Math.floor(maxChars * 0.65));
-  const end = sliceLastAtCodePoint(text, Math.floor(maxChars * 0.25));
-  return `${start}\n[... content omitted to fit output budget]\n${end}`;
+  return `${text.slice(0, Math.floor(maxChars * 0.65))}\n[... content omitted to fit output budget]\n${text.slice(
+    -Math.floor(maxChars * 0.25),
+  )}`;
 };
 
 type BlockOutcome = { text: string; refuse?: boolean };
