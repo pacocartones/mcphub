@@ -1,3 +1,4 @@
+import { isFaithfulNumber } from './faithfulNumber.js';
 import { logger } from './logger.js';
 /**
  * Utility functions for converting parameter types based on JSON schema definitions
@@ -27,6 +28,22 @@ function resolveEffectiveSchema(propDef: Record<string, any>): Record<string, an
     }
   }
   return propDef;
+}
+
+/**
+ * Parse a string holding a JSON array, such as `["a","b"]` from a query string.
+ * Splitting it on commas instead would keep the brackets and quotes in the items.
+ * Returns undefined for anything that is not a JSON array.
+ */
+function parseJsonArray(value: string): unknown[] | undefined {
+  const trimmed = value.trim();
+  if (!trimmed.startsWith('[')) return undefined;
+  try {
+    const parsed = JSON.parse(trimmed);
+    return Array.isArray(parsed) ? parsed : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -71,8 +88,12 @@ export function convertParametersToTypes(
             const numValue = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(normalized)
               ? Number(normalized)
               : NaN;
+            // As in the CLI, a value a double would change (a snowflake ID past
+            // Number.MAX_SAFE_INTEGER) stays a string instead of becoming another number.
             convertedParams[key] =
-              Number.isFinite(numValue) && (propType !== 'integer' || Number.isInteger(numValue))
+              Number.isFinite(numValue) &&
+              (propType !== 'integer' || Number.isInteger(numValue)) &&
+              isFaithfulNumber(normalized.replace(/^\+/, ''), numValue)
                 ? numValue
                 : value;
           } else {
@@ -98,11 +119,15 @@ export function convertParametersToTypes(
           break;
 
         case 'array': {
-          // Handle array conversion if needed (e.g., comma-separated strings)
+          // Handle array conversion if needed: a JSON array string (as the object
+          // case accepts JSON objects) or comma-separated values.
+          const jsonItems = typeof value === 'string' ? parseJsonArray(value) : undefined;
           let items =
-            typeof value === 'string' && value.includes(',')
-              ? value.split(',').map((item) => item.trim())
-              : value;
+            jsonItems !== undefined
+              ? jsonItems
+              : typeof value === 'string' && value.includes(',')
+                ? value.split(',').map((item) => item.trim())
+                : value;
           if (
             !Array.isArray(items) &&
             items !== '' &&
