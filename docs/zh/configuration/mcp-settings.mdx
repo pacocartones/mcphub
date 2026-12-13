@@ -614,18 +614,25 @@ MCPHub 支持使用 `${VAR_NAME}` 语法进行环境变量替换：
 
 ```json
 {
-  "groups": [
-    {
-      "name": "production",
+  "groups": {
+    "production": {
+      "name": "生产工具",
       "description": "稳定的生产服务器",
-      "servers": ["fetch", "slack", "github"]
+      "servers": ["fetch", "slack", "github"],
+      "access": "authenticated",
+      "rateLimit": {
+        "requestsPerMinute": 100,
+        "burstLimit": 20
+      }
     },
-    {
-      "name": "experimental",
+    "experimental": {
+      "name": "实验功能",
       "description": "测试版和实验性服务器",
-      "servers": ["experimental-ai", "beta-search"]
+      "servers": ["experimental-ai", "beta-search"],
+      "access": "admin",
+      "enabled": false
     }
-  ]
+  }
 }
 ```
 
