@@ -309,7 +309,6 @@ export const createOnDemandLifecycle = (dependencies: OnDemandLifecycleDependenc
       client.onclose = () => {
         if (serverInfo.client !== client) return;
         closeServerRuntime(serverInfo);
-        serverInfo.status = 'disconnected';
       };
 
       let toolCount = 0;
