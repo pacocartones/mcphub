@@ -93,7 +93,7 @@ export function convertParametersToTypes(
             convertedParams[key] =
               Number.isFinite(numValue) &&
               (propType !== 'integer' || Number.isInteger(numValue)) &&
-              isFaithfulNumber(normalized.replace(/^\+/, ''), numValue)
+              isFaithfulNumber(normalized, numValue)
                 ? numValue
                 : value;
           } else {
