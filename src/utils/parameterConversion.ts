@@ -1,4 +1,3 @@
-import { isFaithfulNumber } from './faithfulNumber.js';
 import { logger } from './logger.js';
 /**
  * Utility functions for converting parameter types based on JSON schema definitions
@@ -88,12 +87,8 @@ export function convertParametersToTypes(
             const numValue = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(normalized)
               ? Number(normalized)
               : NaN;
-            // As in the CLI, a value a double would change (a snowflake ID past
-            // Number.MAX_SAFE_INTEGER) stays a string instead of becoming another number.
             convertedParams[key] =
-              Number.isFinite(numValue) &&
-              (propType !== 'integer' || Number.isInteger(numValue)) &&
-              isFaithfulNumber(normalized.replace(/^\+/, ''), numValue)
+              Number.isFinite(numValue) && (propType !== 'integer' || Number.isInteger(numValue))
                 ? numValue
                 : value;
           } else {
