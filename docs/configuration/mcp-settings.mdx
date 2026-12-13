@@ -660,18 +660,18 @@ Complement `mcp_settings.json` with server metadata:
 
 ```json
 {
-  "groups": {
-    "production": {
-      "name": "Production Tools",
+  "groups": [
+    {
+      "name": "production",
       "description": "Stable production servers",
       "servers": ["fetch", "slack", "github"]
     },
-    "experimental": {
-      "name": "Experimental Features",
+    {
+      "name": "experimental",
       "description": "Beta and experimental servers",
       "servers": ["experimental-ai", "beta-search"]
     }
-  }
+  ]
 }
 ```
 
