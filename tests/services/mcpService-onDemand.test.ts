@@ -364,7 +364,7 @@ describe('startOnDemand lifecycle', () => {
       exit(clients[0]);
 
       const connected = deferred<void>();
-      mockConnect.mockImplementationOnce(() => connected.promise);
+      mockConnect.mockReturnValue(connected.promise);
       const calls = [call(), call()];
       await new Promise((resolve) => setImmediate(resolve));
       connected.resolve();
