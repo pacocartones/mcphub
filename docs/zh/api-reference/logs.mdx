@@ -40,11 +40,10 @@ import { Card, Cards } from 'mintlify';
     "success": true,
     "data": [
       {
-        "timestamp": 1698400800000,
-        "type": "info",
-        "source": "main",
+        "timestamp": "2023-10-27T10:00:00.000Z",
+        "level": "info",
         "message": "服务器成功启动。",
-        "processId": "12345"
+        "service": "system"
       }
     ]
   }
@@ -78,5 +77,5 @@ import { Card, Cards } from 'mintlify';
 
 - **事件示例**:
   ```
-  data: {"type":"log","log":{"timestamp":1698400805000,"type":"debug","source":"main","message":"正在处理 /api/some-endpoint 的请求","processId":"12345"}}
+  data: {"type":"log","log":{"timestamp":"2023-10-27T10:00:05.000Z","level":"debug","message":"正在处理 /api/some-endpoint 的请求","service":"mcp-server"}}
   ```

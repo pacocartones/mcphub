@@ -40,11 +40,10 @@ Retrieves all stored logs.
     "success": true,
     "data": [
       {
-        "timestamp": 1698400800000,
-        "type": "info",
-        "source": "main",
+        "timestamp": "2023-10-27T10:00:00.000Z",
+        "level": "info",
         "message": "Server started successfully.",
-        "processId": "12345"
+        "service": "system"
       }
     ]
   }
@@ -78,5 +77,5 @@ Streams logs in real-time using Server-Sent Events (SSE). The connection will re
 
 - **Example Event**:
   ```
-  data: {"type":"log","log":{"timestamp":1698400805000,"type":"debug","source":"main","message":"Processing request for /api/some-endpoint","processId":"12345"}}
+  data: {"type":"log","log":{"timestamp":"2023-10-27T10:00:05.000Z","level":"debug","message":"Processing request for /api/some-endpoint","service":"mcp-server"}}
   ```
