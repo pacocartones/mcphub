@@ -68,7 +68,7 @@ export function collectDefinitions(rootSchema: Schema): Record<string, Schema> {
   };
   const add = (schema: Schema, pointer: string) => {
     definitions[pointer] = schema;
-    if (schema && typeof schema === 'object') collect(schema, pointer);
+    if (pointer === '') collect(schema, pointer);
   };
   collect(rootSchema, '#');
   return definitions;
