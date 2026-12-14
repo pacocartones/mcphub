@@ -42,35 +42,17 @@ function isNullSchema(member: unknown): boolean {
   return !!member && typeof member === 'object' && (member as Schema).type === 'null';
 }
 
-/** Keywords that hold subschemas by name or by position. */
-const SCHEMA_CONTAINERS = ['$defs', 'definitions', 'properties', 'allOf', 'anyOf', 'oneOf'];
-/** Keywords that hold one subschema. `items` may also be a list of them. */
-const SCHEMA_KEYWORDS = ['items', 'additionalProperties', 'not'];
-
 /**
- * Collect the subschemas a local `$ref` in a tool input schema can point to, keyed by JSON
- * Pointer: definitions, and also properties, since a schema can refer to another property.
+ * Collect the local definitions of a tool input schema, keyed by JSON Pointer.
  */
 export function collectDefinitions(rootSchema: Schema): Record<string, Schema> {
   const definitions: Record<string, Schema> = {};
-  const collect = (schema: Schema, pointer: string) => {
-    for (const [keyword, value] of Object.entries(schema)) {
-      if (!value || typeof value !== 'object') continue;
-      if (SCHEMA_CONTAINERS.includes(keyword) || (keyword === 'items' && Array.isArray(value))) {
-        for (const [name, subschema] of Object.entries<Schema>(value)) {
-          const token = name.replace(/~/g, '~0').replace(/\//g, '~1');
-          add(subschema, `${pointer}/${keyword}/${token}`);
-        }
-      } else if (SCHEMA_KEYWORDS.includes(keyword)) {
-        add(value, `${pointer}/${keyword}`);
-      }
+  for (const container of ['$defs', 'definitions']) {
+    for (const [name, schema] of Object.entries<Schema>(rootSchema[container] ?? {})) {
+      const token = name.replace(/~/g, '~0').replace(/\//g, '~1');
+      definitions[`#/${container}/${token}`] = schema;
     }
-  };
-  const add = (schema: Schema, pointer: string) => {
-    definitions[pointer] = schema;
-    if (schema && typeof schema === 'object') collect(schema, pointer);
-  };
-  collect(rootSchema, '#');
+  }
   return definitions;
 }
 
@@ -79,8 +61,8 @@ export function collectDefinitions(rootSchema: Schema): Record<string, Schema> {
  * - `type: [..., 'null']` and `anyOf`/`oneOf` members of `{ type: 'null' }` become `nullable: true`
  * - other `type` lists become an `anyOf`
  * - `const` becomes a single-value `enum`
- * - local `$ref`s to definitions and properties are inlined, since the root of the tool schema is
- *   not the root of the generated document. A reference to a schema that is already being inlined
+ * - local `$ref`s to `$defs`/`definitions` are inlined, since the root definitions are not part
+ *   of the generated document. A reference to a definition that is already being inlined
  *   (a recursive schema) becomes an empty schema, which accepts any value.
  */
 export function toOpenApiSchema(
