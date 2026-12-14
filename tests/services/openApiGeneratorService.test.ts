@@ -381,6 +381,59 @@ describe('OpenAPI Generator Service', () => {
       });
     });
 
+    it('should inline references to other properties', async () => {
+      const operations = await generateOperations({
+        start: { type: 'number', minimum: 0 },
+        end: { $ref: '#/properties/start', description: 'Upper bound' },
+        filter: {
+          type: 'object',
+          properties: { 'a/b': { type: 'array', items: { type: ['integer', 'null'] } } },
+        },
+        ids: { type: 'array', items: { $ref: '#/properties/filter/properties/a~1b' } },
+        id: { $ref: '#/properties/filter/properties/a~1b/items' },
+        pair: { type: 'array', items: { anyOf: [{ type: 'boolean' }, { type: 'string' }] } },
+        flag: { $ref: '#/properties/pair/items/anyOf/0' },
+        missing: { $ref: '#/properties/unknown' },
+      });
+
+      expect(bodyProperties(operations)).toMatchObject({
+        end: { type: 'number', minimum: 0, description: 'Upper bound' },
+        ids: {
+          type: 'array',
+          items: { type: 'array', items: { type: 'integer', nullable: true } },
+        },
+        id: { type: 'integer', nullable: true },
+        flag: { type: 'boolean' },
+        missing: { $ref: '#/properties/unknown' },
+      });
+    });
+
+    it('should export a recursive property as a valid OpenAPI 3.0.3 document', async () => {
+      const spec = await generateSpec({
+        tree: {
+          type: 'object',
+          properties: { children: { type: 'array', items: { $ref: '#/properties/tree' } } },
+        },
+      });
+
+      const SwaggerParser = (await import('@apidevtools/swagger-parser')).default;
+      await expect(SwaggerParser.validate(JSON.parse(JSON.stringify(spec)))).resolves.toBeDefined();
+      expect(bodyProperties(spec.paths['/tools/example/lookup'] as Record<string, any>)).toEqual({
+        tree: {
+          type: 'object',
+          properties: {
+            children: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: { children: { type: 'array', items: {} } },
+              },
+            },
+          },
+        },
+      });
+    });
+
     it('should produce a document that validates as OpenAPI 3.0.3', async () => {
       const spec = await generateSpec(
         {
