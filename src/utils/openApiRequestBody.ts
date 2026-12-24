@@ -77,8 +77,70 @@ export function selectRequestBodyContent(
   return null;
 }
 
+const nonNullTypes = (schema: Record<string, unknown>): unknown[] =>
+  [schema.type].flat().filter((type) => type !== 'null');
+
+// OpenAPI 3.0 marks file contents with `format: binary`, 3.1 with a
+// `contentMediaType`. A `contentEncoding` means the API wants the encoded text.
+function isBinaryString(schema: Record<string, unknown>): boolean {
+  const types = nonNullTypes(schema);
+  return (
+    types.length === 1 &&
+    types[0] === 'string' &&
+    (schema.format === 'binary' ||
+      (schema.contentMediaType === 'application/octet-stream' &&
+        schema.contentEncoding === undefined))
+  );
+}
+
+// Whether a multipart field takes files: a binary string, a list of them, or a
+// union of those with null. A union with plain text is ambiguous and stays text.
+// `ancestors` cuts circular schemas; one schema may still appear in two branches.
+function isFileField(schema: unknown, ancestors: readonly unknown[] = []): boolean {
+  if (!schema || typeof schema !== 'object' || ancestors.includes(schema)) {
+    return false;
+  }
+  const node = schema as Record<string, unknown>;
+  const path = [...ancestors, schema];
+  if (isBinaryString(node)) {
+    return true;
+  }
+  if (nonNullTypes(node)[0] === 'array') {
+    return isFileField(node.items, path);
+  }
+  if (Array.isArray(node.allOf) && node.allOf.some((member) => isFileField(member, path))) {
+    return true;
+  }
+  const union = node.anyOf ?? node.oneOf;
+  const members = Array.isArray(union) ? union.filter((member) => member?.type !== 'null') : [];
+  return members.length > 0 && members.every((member) => isFileField(member, path));
+}
+
+// The schemas that a multipart body declares for one field: its own property (or
+// `additionalProperties`), and the same in each branch of a composed body. ASP.NET
+// Core, for one, writes an `allOf` branch per form parameter.
+function findFieldSchemas(
+  schema: unknown,
+  name: string,
+  ancestors: readonly unknown[] = [],
+): unknown[] {
+  if (!schema || typeof schema !== 'object' || ancestors.includes(schema)) {
+    return [];
+  }
+  const node = schema as Record<string, unknown>;
+  const properties = node.properties as Record<string, unknown> | undefined;
+  const isOwn = !!properties && Object.prototype.hasOwnProperty.call(properties, name);
+  const own = isOwn ? properties[name] : node.additionalProperties;
+  const path = [...ancestors, schema];
+  const branches = [node.allOf, node.anyOf, node.oneOf].filter(Array.isArray).flat();
+  return [
+    ...(own && typeof own === 'object' ? [own] : []),
+    ...branches.flatMap((branch) => findFieldSchemas(branch, name, path)),
+  ];
+}
+
 // Rewrites a multipart/form-data body schema for model consumption. Binary
-// fields (`type: string, format: binary`) become plain strings carrying
+// fields (see isBinaryString) become plain strings carrying
 // base64-encoded contents, because tool arguments arrive as JSON — a model
 // cannot produce raw bytes. The rewrite must tolerate the circular references
 // SwaggerParser.dereference leaves behind (#959), hence the memoized walk.
@@ -101,8 +163,9 @@ export function makeMultipartBodySchemaModelFriendly(schema: unknown): unknown {
     const clone: Record<string, unknown> = { ...source };
     cache.set(node, clone);
 
-    if (source.type === 'string' && source.format === 'binary') {
+    if (isBinaryString(source)) {
       delete clone.format;
+      delete clone.contentMediaType;
       const ownDescription =
         typeof source.description === 'string' ? `${source.description.trim()} ` : '';
       clone.description = `${ownDescription}${MULTIPART_BINARY_FIELD_HINT}`;
@@ -249,20 +312,9 @@ export function buildMultipartParts(
     throw new Error('multipart/form-data request body must be provided as an object of form fields');
   }
 
-  const properties = schema?.properties as Record<string, OpenAPIV3.SchemaObject> | undefined;
   const isBinaryField = (name: string): boolean => {
-    const propertySchema =
-      properties && Object.prototype.hasOwnProperty.call(properties, name)
-        ? properties[name]
-        : undefined;
-    // Multipart arrays use the item schema to determine each repeated part's type.
-    const partSchema = propertySchema?.type === 'array' ? propertySchema.items : propertySchema;
-    return (
-      !!partSchema &&
-      'type' in partSchema &&
-      partSchema.type === 'string' &&
-      partSchema.format === 'binary'
-    );
+    const fieldSchemas = findFieldSchemas(schema, name);
+    return fieldSchemas.length > 0 && fieldSchemas.every((field) => isFileField(field));
   };
 
   const parts: MultipartPart[] = [];
