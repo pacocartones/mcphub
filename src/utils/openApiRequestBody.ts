@@ -77,8 +77,47 @@ export function selectRequestBodyContent(
   return null;
 }
 
+const nonNullTypes = (schema: Record<string, unknown>): unknown[] =>
+  [schema.type].flat().filter((type) => type !== 'null');
+
+// OpenAPI 3.0 marks file contents with `format: binary`, 3.1 with a
+// `contentMediaType`. A `contentEncoding` means the API wants the encoded text.
+function isBinaryString(schema: Record<string, unknown>): boolean {
+  const types = nonNullTypes(schema);
+  return (
+    types.length === 1 &&
+    types[0] === 'string' &&
+    (schema.format === 'binary' ||
+      (schema.contentMediaType === 'application/octet-stream' &&
+        schema.contentEncoding === undefined))
+  );
+}
+
+// Whether a multipart field takes files: a binary string, a list of them, or a
+// union of those with null. A union with plain text is ambiguous and stays text.
+// `ancestors` cuts circular schemas; one schema may still appear in two branches.
+function isFileField(schema: unknown, ancestors: readonly unknown[] = []): boolean {
+  if (!schema || typeof schema !== 'object' || ancestors.includes(schema)) {
+    return false;
+  }
+  const node = schema as Record<string, unknown>;
+  const path = [...ancestors, schema];
+  if (isBinaryString(node)) {
+    return true;
+  }
+  if (nonNullTypes(node)[0] === 'array') {
+    return isFileField(node.items, path);
+  }
+  if (Array.isArray(node.allOf) && node.allOf.some((member) => isFileField(member, path))) {
+    return true;
+  }
+  const union = node.anyOf ?? node.oneOf;
+  const members = Array.isArray(union) ? union.filter((member) => member?.type !== 'null') : [];
+  return members.length > 0 && members.every((member) => isFileField(member, path));
+}
+
 // Rewrites a multipart/form-data body schema for model consumption. Binary
-// fields (`type: string, format: binary`) become plain strings carrying
+// fields (see isBinaryString) become plain strings carrying
 // base64-encoded contents, because tool arguments arrive as JSON — a model
 // cannot produce raw bytes. The rewrite must tolerate the circular references
 // SwaggerParser.dereference leaves behind (#959), hence the memoized walk.
@@ -101,8 +140,9 @@ export function makeMultipartBodySchemaModelFriendly(schema: unknown): unknown {
     const clone: Record<string, unknown> = { ...source };
     cache.set(node, clone);
 
-    if (source.type === 'string' && source.format === 'binary') {
+    if (isBinaryString(source)) {
       delete clone.format;
+      delete clone.contentMediaType;
       const ownDescription =
         typeof source.description === 'string' ? `${source.description.trim()} ` : '';
       clone.description = `${ownDescription}${MULTIPART_BINARY_FIELD_HINT}`;
@@ -250,20 +290,10 @@ export function buildMultipartParts(
   }
 
   const properties = schema?.properties as Record<string, OpenAPIV3.SchemaObject> | undefined;
-  const isBinaryField = (name: string): boolean => {
-    const propertySchema =
-      properties && Object.prototype.hasOwnProperty.call(properties, name)
-        ? properties[name]
-        : undefined;
-    // Multipart arrays use the item schema to determine each repeated part's type.
-    const partSchema = propertySchema?.type === 'array' ? propertySchema.items : propertySchema;
-    return (
-      !!partSchema &&
-      'type' in partSchema &&
-      partSchema.type === 'string' &&
-      partSchema.format === 'binary'
-    );
-  };
+  const isBinaryField = (name: string): boolean =>
+    !!properties &&
+    Object.prototype.hasOwnProperty.call(properties, name) &&
+    isFileField(properties[name]);
 
   const parts: MultipartPart[] = [];
   for (const [name, value] of Object.entries(bodyValue as Record<string, unknown>)) {
