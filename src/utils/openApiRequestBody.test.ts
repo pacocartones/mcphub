@@ -172,6 +172,27 @@ describe('openApiRequestBody utils (#1078)', () => {
       expect(parts).toEqual([{ name: 'file', value: 'hello' }]);
     });
 
+    test('finds file schemas shared between branches and stops on cycles', () => {
+      const file = { type: 'string', format: 'binary' };
+      const cyclic: Record<string, unknown> = {};
+      cyclic.anyOf = [cyclic, { type: 'null' }];
+      const schema = {
+        type: 'object',
+        properties: {
+          image: { anyOf: [file, { type: 'array', items: file }] },
+          wrapped: { allOf: [file], description: 'The file' },
+          cyclic,
+        },
+      } as OpenAPIV3.SchemaObject;
+
+      const parts = buildMultipartParts({ image: 'aGk=', wrapped: 'aGk=', cyclic: 'aGk=' }, schema);
+      expect(parts.map((part) => part.value)).toEqual([
+        Buffer.from('hi'),
+        Buffer.from('hi'),
+        'aGk=',
+      ]);
+    });
+
     test('requires an object body', () => {
       expect(() => buildMultipartParts('nope')).toThrow(/object of form fields/i);
     });
