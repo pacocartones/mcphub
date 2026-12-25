@@ -308,7 +308,7 @@ services:
     networks:
       - mcphub-network
     healthcheck:
-      test: ['CMD', 'wget', '--quiet', '--tries=1', '--spider', 'http://localhost:3000/health']
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:3000/health']
       interval: 30s
       timeout: 10s
       retries: 3
@@ -616,7 +616,7 @@ services:
   mcphub:
     # ... 其他配置
     healthcheck:
-      test: ['CMD', 'wget', '--quiet', '--tries=1', '--spider', 'http://localhost:3000/health']
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:3000/health']
       interval: 30s
       timeout: 10s
       retries: 3
