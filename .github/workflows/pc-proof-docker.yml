@@ -1,0 +1,66 @@
+# Fork-only proof, never sent upstream: the health checks of the Docker page, run by Docker with the published image.
+name: pc-proof-docker
+on:
+  push:
+    branches: [pc/caza-190-HC1-proof2]
+permissions:
+  contents: read
+jobs:
+  health:
+    name: ${{ matrix.side }} ${{ matrix.lang }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [base, fix]
+        lang: [docs, docs/zh, docs/vi]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.side == 'base' && '85ff3d3a7956f9da32d76baab3d8fec7eb58add6' || '7f2fae6ff47d16272e265883ad140d266434947f' }}
+          persist-credentials: false
+      - run: |
+          set +e; git rev-parse HEAD; W=$(mktemp -d); python3 -c 'import yaml' 2>/dev/null || pip install -q --break-system-packages pyyaml
+          python3 - "${{ matrix.lang }}/configuration/docker-setup.mdx" "$W" <<'P'
+          import re, sys, yaml
+          s = open(sys.argv[1], encoding="utf8").read(); w = sys.argv[2]
+          b = re.findall(r"^```yaml\n(version:.*?)^```", s, re.S | re.M)
+          env = [e for e in re.findall(r"^```env\n(.*?)^```", s, re.S | re.M) if "REDIS_PASSWORD" in e][0]
+          prod = re.sub(r"(?s)  nginx:\n.*?(?=  mcphub:\n)", "", b[1])
+          short = [x for x in re.findall(r"^```yaml\n(services:.*?)^```", s, re.S | re.M) if "start_period" in x]
+          assert len(short) == 1
+          check = yaml.safe_load(short[0])["services"]["mcphub"]["healthcheck"]
+          print("RESULT monitoring check", check)
+          # 30 s intervals of the page, shortened so that the run ends: the command and the retries stay as written.
+          fast = lambda t: t.replace("interval: 30s", "interval: 5s").replace("start_period: 60s", "start_period: 20s")
+          check.update(interval="5s", start_period="20s")
+          doc = {"services": {"mcphub": {"image": "samanhappy/mcphub:latest", "container_name": "alone", "healthcheck": check}}}
+          open(f"{w}/prod.yml", "w").write(fast(prod)); open(f"{w}/alone.yml", "w").write(yaml.safe_dump(doc)); open(f"{w}/.env", "w").write(env)
+          P
+          cd "$W"
+          state() { docker inspect --format '{{.State.Health.Status}}' $1; }
+          wait_end() { for i in $(seq 60); do s=$(state $1); [ "$s" = healthy ] || [ "$s" = unhealthy ] && break; sleep 2; done; }
+          show() { echo "RESULT $1 $2 $(state $2)"; docker inspect --format '{{range .State.Health.Log}}exit {{.ExitCode}} {{.Output}}{{println}}{{end}}' $2 | grep . | tail -1 | cut -c1-300 | sed "s/^/RESULT $1 log /"; }
+          docker compose -f prod.yml up -d --quiet-pull 2>&1 | grep -i error
+          docker compose -p alone -f alone.yml up -d 2>&1 | grep -i error
+          wait_end mcphub-app; wait_end alone
+          show production mcphub-app; show monitoring alone
+          echo "RESULT /health from the runner side: $(docker exec mcphub-app curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/health)"
+          docker compose -f prod.yml stop postgres >/dev/null 2>&1
+          sleep 45; show "production, database stopped," mcphub-app
+          echo "RESULT database stopped: /health $(docker exec mcphub-app curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/health)"
+          docker exec alone sh -c 'command -v wget || echo no wget; command -v curl' | sed 's/^/RESULT tool /'
+          docker image inspect --format 'RESULT image {{index .RepoDigests 0}}' samanhappy/mcphub:latest
+          [ "$(docker inspect --format '{{.State.Status}}' mcphub-app)" = running ]
+  tools:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for t in latest latest-full; do docker run --rm --entrypoint sh samanhappy/mcphub:$t -c 'command -v curl; command -v wget || echo no wget' 2>&1 | tail -2 | sed "s/^/RESULT $t /"; done
+          docker run --rm node:22-alpine sh -c 'command -v curl || echo no curl; command -v wget || echo no wget; node -e "require(\"http\").createServer((q,r)=>r.end(\"ok\")).listen(3000)" & sleep 2; wget --quiet --tries=1 --spider http://127.0.0.1:3000/health; echo "alpine wget exit $?"' | sed 's/^/RESULT alpine /'
+      - uses: actions/checkout@v7
+        with: {ref: '7f2fae6ff47d16272e265883ad140d266434947f', persist-credentials: false}
+      - uses: actions/setup-node@v6
+        with: {node-version: 22.x}
+      - run: corepack enable && pnpm install --frozen-lockfile && pnpm docs:validate
