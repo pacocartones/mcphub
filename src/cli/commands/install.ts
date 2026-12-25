@@ -126,6 +126,7 @@ export async function run(
     yes: flags['--yes'] === true,
     prompts: deps.prompts,
   });
+  fillPlaceholders(snippet, envOverrides, dest);
 
   if (dest === 'stdout') {
     printJson({ mcpServers: install.mcpServers });
@@ -222,6 +223,38 @@ async function fillRequiredEnv(
     throw new CliUsageError(
       `Missing required env values: ${missing.join(', ')}. Pass them via --env KEY=VALUE.`,
     );
+  }
+}
+
+// Replace each ${NAME} in the env and the arguments with the value of NAME in the env.
+function fillPlaceholders(
+  snippet: InstallSnippet,
+  envOverrides: Record<string, string>,
+  dest: Destination,
+): void {
+  const env = new Map(Object.entries(snippet.env ?? {}));
+  const unset = new Set<string>();
+  const fill = (text: string) =>
+    typeof text !== 'string'
+      ? text
+      : text.replace(/\$\{([^}]+)\}/g, (reference, name: string) => {
+          const value = env.get(name);
+          if (value && value !== reference) return value;
+          unset.add(name);
+          return reference;
+        });
+  for (const [key, value] of env) {
+    if (!envOverrides[key]) env.set(key, fill(value));
+  }
+  const args = snippet.args?.map(fill);
+  // A hub does the same each time it starts the server, so its configuration keeps the references.
+  if (dest !== 'hub') {
+    if (snippet.env) snippet.env = Object.fromEntries(env);
+    if (args) snippet.args = args;
+  }
+  // Not an error: a hub can also expand ${NAME} from its own environment.
+  if (unset.size > 0) {
+    printWarn(`Placeholders without a value: ${[...unset].join(', ')}. Pass --env KEY=VALUE.`);
   }
 }
 
