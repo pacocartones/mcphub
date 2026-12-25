@@ -126,6 +126,7 @@ export async function run(
     yes: flags['--yes'] === true,
     prompts: deps.prompts,
   });
+  warnPlaceholders(snippet, envOverrides, dest);
 
   if (dest === 'stdout') {
     printJson({ mcpServers: install.mcpServers });
@@ -221,6 +222,31 @@ async function fillRequiredEnv(
   if (missing.length > 0) {
     throw new CliUsageError(
       `Missing required env values: ${missing.join(', ')}. Pass them via --env KEY=VALUE.`,
+    );
+  }
+}
+
+// Name each ${NAME} that got no value. Not an error: a hub can also expand it
+// from its own environment.
+function warnPlaceholders(
+  snippet: InstallSnippet,
+  envOverrides: Record<string, string>,
+  dest: Destination,
+): void {
+  const env = snippet.env ?? {};
+  const unset = new Set(
+    Object.keys(env).filter((key) => !envOverrides[key] && /\$\{[^}]+\}/.test(env[key])),
+  );
+  for (const arg of snippet.args ?? []) {
+    for (const [, name] of arg.matchAll(/\$\{([^}]+)\}/g)) {
+      // A hub expands the arguments from the server's env; a file or a printed snippet keeps them.
+      if (dest !== 'hub' || !env[name]) unset.add(name);
+    }
+  }
+  if (unset.size > 0) {
+    printWarn(
+      `Placeholders left in the configuration: ${[...unset].join(', ')}. ` +
+        'Pass --env KEY=VALUE, or replace them in the configuration.',
     );
   }
 }
