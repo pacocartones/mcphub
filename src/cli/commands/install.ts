@@ -248,12 +248,15 @@ function fillPlaceholders(
           return reference;
         });
   for (const [key, value] of env) {
-    if (!given.has(key)) env.set(key, fill(value));
+    const filled = given.has(key) ? value : fill(value);
+    // A hub keeps the references and expands them each time it starts the server.
+    if (dest !== 'hub') env.set(key, filled);
   }
-  if (snippet.env) snippet.env = Object.fromEntries(env);
   const args = snippet.args?.map(fill);
-  // A hub keeps the references in the arguments and fills them each time it starts the server.
-  if (dest !== 'hub' && args) snippet.args = args;
+  if (dest !== 'hub') {
+    if (snippet.env) snippet.env = Object.fromEntries(env);
+    if (args) snippet.args = args;
+  }
   // Not an error: a hub can also expand ${NAME} from its own environment.
   if (unset.size > 0) {
     printWarn(`Placeholders without a value: ${[...unset].join(', ')}. Pass --env KEY=VALUE.`);
