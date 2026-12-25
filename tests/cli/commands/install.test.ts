@@ -203,6 +203,76 @@ describe('install command', () => {
     });
   });
 
+  describe('hosted server', () => {
+    const hosted = (snippet: Record<string, unknown>) =>
+      makeClient(() => ({
+        body: {
+          success: true,
+          data: {
+            name: 'hosted',
+            installationType: 'http',
+            availableTypes: ['http'],
+            mcpServers: { hosted: snippet },
+            arguments: {},
+          },
+        },
+      })).client;
+    const url = 'https://example.com/mcp';
+    const headers = { Authorization: 'Bearer ${HOSTED_KEY}', 'X-Team': '${TEAM}' };
+
+    it('--to hub adds it as a streamable-http server', async () => {
+      const { client: dest, calls } = makeClient(() => ({ body: { success: true } }));
+      await install.run(
+        ['hosted'],
+        {},
+        { sourceClient: hosted({ type: 'http', url }), destClient: dest },
+      );
+      expect(calls[0].body).toEqual({
+        name: 'hosted',
+        config: { type: 'streamable-http', url, enabled: true },
+      });
+    });
+
+    it('--env fills the header placeholders it names', async () => {
+      const { client: dest, calls } = makeClient(() => ({ body: { success: true } }));
+      await install.run(
+        ['hosted', '--env', 'HOSTED_KEY=k$&1'],
+        {},
+        { sourceClient: hosted({ type: 'http', url, headers }), destClient: dest },
+      );
+      expect(calls[0].body.config.headers).toEqual({
+        Authorization: 'Bearer k$&1',
+        'X-Team': '${TEAM}',
+      });
+      expect(calls[0].body.config.env).toBeUndefined();
+    });
+
+    it('rejects an --env value that no header uses', async () => {
+      const { client: dest, calls } = makeClient(() => ({ body: { success: true } }));
+      await expect(
+        install.run(
+          ['hosted', '--env', 'HOSTED_KEY=k', '--env', 'OTHER=1'],
+          {},
+          { sourceClient: hosted({ type: 'http', url, headers }), destClient: dest },
+        ),
+      ).rejects.toThrow('--env OTHER: the headers of this hosted server have no such placeholder.');
+      expect(calls).toEqual([]);
+    });
+
+    it('--to file does not write the empty snippet of an older hub', async () => {
+      const writeFileSync = jest.fn();
+      const fakeFs = { existsSync: () => false, writeFileSync, renameSync: jest.fn() } as any;
+      await expect(
+        install.run(
+          ['hosted', '--to', 'file', '--out', '/tmp/claude.json'],
+          {},
+          { sourceClient: hosted({}), fs: fakeFs },
+        ),
+      ).rejects.toThrow('Marketplace response did not include an install snippet.');
+      expect(writeFileSync).not.toHaveBeenCalled();
+    });
+  });
+
   it('--yes with missing required env throws with actionable message', async () => {
     const { client: source } = makeClient(() => ({ body: INSTALL_RESPONSE }));
     await expect(
