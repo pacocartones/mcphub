@@ -2,7 +2,7 @@
 name: pc-proof-docker
 on:
   push:
-    branches: [pc/caza-190-HC1-proof2]
+    branches: [pc/r158-HC1-proof]
 permissions:
   contents: read
 jobs:
@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ matrix.side == 'base' && '85ff3d3a7956f9da32d76baab3d8fec7eb58add6' || '7f2fae6ff47d16272e265883ad140d266434947f' }}
+          ref: ${{ matrix.side == 'base' && '85ff3d3a7956f9da32d76baab3d8fec7eb58add6' || 'f9efd0f2b5a8f06efa59dde87638ce4c02d23b0f' }}
           persist-credentials: false
       - run: |
           set +e; git rev-parse HEAD; W=$(mktemp -d); python3 -c 'import yaml' 2>/dev/null || pip install -q --break-system-packages pyyaml
@@ -53,14 +53,43 @@ jobs:
           docker exec alone sh -c 'command -v wget || echo no wget; command -v curl' | sed 's/^/RESULT tool /'
           docker image inspect --format 'RESULT image {{index .RepoDigests 0}}' samanhappy/mcphub:latest
           [ "$(docker inspect --format '{{.State.Status}}' mcphub-app)" = running ]
-  tools:
+  images:
+    name: ${{ matrix.side }} on ${{ matrix.image }}
     runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [base, fix]
+        image: ['node:22-alpine', 'samanhappy/mcphub:latest-full']
     steps:
-      - run: |
-          for t in latest latest-full; do docker run --rm --entrypoint sh samanhappy/mcphub:$t -c 'command -v curl; command -v wget || echo no wget' 2>&1 | tail -2 | sed "s/^/RESULT $t /"; done
-          docker run --rm node:22-alpine sh -c 'command -v curl || echo no curl; command -v wget || echo no wget; node -e "require(\"http\").createServer((q,r)=>r.end(\"ok\")).listen(3000)" & sleep 2; wget --quiet --tries=1 --spider http://127.0.0.1:3000/health; echo "alpine wget exit $?"' | sed 's/^/RESULT alpine /'
       - uses: actions/checkout@v7
-        with: {ref: '7f2fae6ff47d16272e265883ad140d266434947f', persist-credentials: false}
-      - uses: actions/setup-node@v6
-        with: {node-version: 22.x}
-      - run: corepack enable && pnpm install --frozen-lockfile && pnpm docs:validate
+        with:
+          ref: ${{ matrix.side == 'base' && '85ff3d3a7956f9da32d76baab3d8fec7eb58add6' || 'f9efd0f2b5a8f06efa59dde87638ce4c02d23b0f' }}
+          persist-credentials: false
+      - run: |
+          set +e; git rev-parse HEAD; python3 -c 'import yaml' 2>/dev/null || pip install -q --break-system-packages pyyaml
+          W=$(mktemp -d); mkdir $W/s
+          # A stand-in for the hub: /health answers 200, or 503 while the file /s/down exists.
+          cat > $W/s/server.js <<'J'
+          require('http').createServer((q, r) => { r.statusCode = q.url !== '/health' ? 404 : require('fs').existsSync('/s/down') ? 503 : 200; r.end('{}'); }).listen(3000);
+          J
+          python3 - docs/configuration/docker-setup.mdx "$W" "${{ matrix.image }}" <<'P'
+          import re, sys, yaml
+          s = open(sys.argv[1], encoding="utf8").read(); w = sys.argv[2]
+          short = [x for x in re.findall(r"^```yaml\n(services:.*?)^```", s, re.S | re.M) if "start_period" in x]
+          assert len(short) == 1
+          check = yaml.safe_load(short[0])["services"]["mcphub"]["healthcheck"]
+          print("RESULT check", check["test"])
+          check.update(interval="3s", start_period="2s")
+          open(f"{w}/c.yml", "w").write(yaml.safe_dump({"services": {"mcphub": {"image": sys.argv[3], "container_name": "app", "entrypoint": ["node", "/s/server.js"], "volumes": [f"{w}/s:/s"], "healthcheck": check}}}))
+          P
+          state() { docker inspect --format '{{.State.Health.Status}}' app; }
+          docker compose -p app -f $W/c.yml up -d --quiet-pull 2>&1 | grep -i error
+          for i in $(seq 30); do s=$(state); [ "$s" = healthy ] || [ "$s" = unhealthy ] && break; sleep 2; done
+          echo "RESULT ${{ matrix.image }} answers 200: $(state)"
+          touch $W/s/down; sleep 20
+          echo "RESULT ${{ matrix.image }} answers 503: $(state)"
+          docker inspect --format '{{range .State.Health.Log}}exit {{.ExitCode}} {{.Output}}{{println}}{{end}}' app | grep . | tail -1 | cut -c1-300 | sed 's/^/RESULT log /'
+          docker exec app sh -c 'command -v wget || echo no wget; command -v curl || echo no curl' | sed 's/^/RESULT tool /'
+          [ "$(docker inspect --format '{{.State.Status}}' app)" = running ]
