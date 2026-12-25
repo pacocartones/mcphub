@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ToolInputSchema } from '@/types';
-import { Switch } from '@/components/ui/ToggleGroup';
-import { Select } from '@/components/ui/Select';
+import { Switch } from './ToggleGroup';
+import { Select } from './Select';
 
 interface JsonSchema {
   type: string;
@@ -94,7 +94,10 @@ const DynamicForm: React.FC<DynamicFormProps> = ({
           } else if (propSchema.type === 'string') {
             values[key] = '';
           } else if (propSchema.type === 'number' || propSchema.type === 'integer') {
-            values[key] = 0;
+            // An optional number starts blank: a pre-filled 0 would be sent as an argument.
+            if (Array.isArray(schema.required) && schema.required.includes(key)) {
+              values[key] = 0;
+            }
           } else if (propSchema.type === 'boolean') {
             values[key] = false;
           } else if (propSchema.type === 'array') {
