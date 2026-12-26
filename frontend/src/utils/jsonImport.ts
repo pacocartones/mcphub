@@ -52,14 +52,6 @@ const KNOWN_KEYS = new Set<keyof ServerConfig | string>([
   'tags',
   'repositoryUrl',
   'documentationUrl',
-  'description',
-  'owner',
-  'sharedWithUsers',
-  'sharedWithUserGroups',
-  'resources',
-  'startOnDemand',
-  'idleTimeoutMs',
-  'credentialTemplate',
 ]);
 
 // Known keys that do not depend on the transport. They are accepted above, so
@@ -76,14 +68,6 @@ const SHARED_KEYS = [
   'prompts',
   'passthroughHeaders',
   'proxy',
-  'description',
-  'owner',
-  'sharedWithUsers',
-  'sharedWithUserGroups',
-  'resources',
-  'startOnDemand',
-  'idleTimeoutMs',
-  'credentialTemplate',
 ] as const satisfies readonly (keyof ServerConfig)[];
 
 /**

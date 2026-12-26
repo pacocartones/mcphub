@@ -273,7 +273,6 @@ export interface ServerConfig {
   expectedVisibleValues?: ServerValueKeys;
   passthroughHeaders?: string[];
   enabled?: boolean;
-  owner?: string; // Owner of the server; the hub sets it for non-admin users
   // Per-server visibility for non-admin users.
   visibility?: 'private' | 'group' | 'public';
   sharedWithUserGroups?: string[];
