@@ -1,0 +1,40 @@
+# Fork-only proof, never sent upstream. scripts/fork_proof.py --kit ts fills the @...@ and pushes this file alone to a new
+# branch of our fork, beside proof_kit.py (its docstring says what each part checks).
+name: pc-proof
+on:
+  push:
+    branches: ["pc/caza-203-JI1-proof2"]
+permissions:
+  contents: read
+env:
+  KIT: ts
+  BASE: "8f104a81ea2da750df440d64bd1faccff3a490fd"
+  RED: "1f475339efe45c0f064038942708c658398259b4"
+  GREEN: "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a"
+  REVERT: "648e1c5b285231e8f9b79abd93dffdf4e18a9540"
+  MUTATION: ""
+  SETUP: "corepack enable && pnpm install --frozen-lockfile"
+  RUNNER: "pnpm exec jest --ci --watchAll=false"
+  TEST: "tests/frontend/jsonImport.test.ts"
+  REASON: "unknown field"
+  REPEAT: "10"
+  SUITE: "pnpm test:ci"
+  CASES: ""
+jobs:
+  proof:
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["alone", "suite-red", "suite-green"]
+    steps:
+      - uses: actions/checkout@v7
+        with: {path: kit, persist-credentials: false}
+      - uses: actions/checkout@v7
+        with: {path: src, ref: "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a", fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-node@v6
+        with: {node-version: "22"}
+      - run: /usr/bin/python3 -X utf8 "$GITHUB_WORKSPACE/kit/proof_kit.py" "${{ matrix.part }}"
+        working-directory: src
