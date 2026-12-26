@@ -1,0 +1,202 @@
+[
+ {
+  "name": "dp-dot",
+  "sha": "819afeacbc1cc12dc56f95a99f623b8347d34c77",
+  "file": "frontend/src/components/ui/DynamicForm.tsx",
+  "from": ".replace(/\\./g, '~1')",
+  "to": "",
+  "test": "tests/frontend/dynamicForm.test.ts"
+ },
+ {
+  "name": "dp-tilde",
+  "sha": "819afeacbc1cc12dc56f95a99f623b8347d34c77",
+  "file": "frontend/src/components/ui/DynamicForm.tsx",
+  "from": ".replace(/~/g, '~0')",
+  "to": "",
+  "test": "tests/frontend/dynamicForm.test.ts"
+ },
+ {
+  "name": "dp-unescape-tilde",
+  "sha": "819afeacbc1cc12dc56f95a99f623b8347d34c77",
+  "file": "frontend/src/components/ui/DynamicForm.tsx",
+  "from": ".replace(/~0/g, '~')",
+  "to": "",
+  "test": "tests/frontend/dynamicForm.test.ts"
+ },
+ {
+  "name": "dp-unescape-dot",
+  "sha": "819afeacbc1cc12dc56f95a99f623b8347d34c77",
+  "file": "frontend/src/components/ui/DynamicForm.tsx",
+  "from": ".replace(/~1/g, '.')",
+  "to": "",
+  "test": "tests/frontend/dynamicForm.test.ts"
+ },
+ {
+  "name": "dp-write",
+  "sha": "819afeacbc1cc12dc56f95a99f623b8347d34c77",
+  "file": "frontend/src/components/ui/DynamicForm.tsx",
+  "from": "const keys = splitPath(path);",
+  "to": "const keys = path.split('.');",
+  "test": "tests/frontend/dynamicForm.test.ts"
+ },
+ {
+  "name": "dp-read",
+  "sha": "819afeacbc1cc12dc56f95a99f623b8347d34c77",
+  "file": "frontend/src/components/ui/DynamicForm.tsx",
+  "from": "return splitPath(path).reduce(",
+  "to": "return path.split('.').reduce(",
+  "test": "tests/frontend/dynamicForm.test.ts"
+ },
+ {
+  "name": "dp-validate",
+  "sha": "819afeacbc1cc12dc56f95a99f623b8347d34c77",
+  "file": "frontend/src/components/ui/DynamicForm.tsx",
+  "from": "const fullPath = joinPath(path, key);\n          const value = values?.[key];",
+  "to": "const fullPath = path ? `${path}.${key}` : key;\n          const value = values?.[key];",
+  "test": "tests/frontend/dynamicForm.test.ts"
+ },
+ {
+  "name": "dp-render",
+  "sha": "819afeacbc1cc12dc56f95a99f623b8347d34c77",
+  "file": "frontend/src/components/ui/DynamicForm.tsx",
+  "from": "const fullPath = joinPath(path, key);\n    const value = getNested",
+  "to": "const fullPath = path ? `${path}.${key}` : key;\n    const value = getNested",
+  "test": "tests/frontend/dynamicForm.test.ts"
+ },
+ {
+  "name": "ji-batch",
+  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "file": "src/controllers/serverController.ts",
+  "from": "          !(error instanceof CredentialBindingError) &&\n          !(error instanceof Stdio",
+  "to": "          !(error instanceof Stdio",
+  "test": "tests/controllers/serverController.test.ts"
+ },
+ {
+  "name": "ji-known-description",
+  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "KNOWN:description",
+  "to": "",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-shared-description",
+  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "SHARED:description",
+  "to": "",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-known-owner",
+  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "KNOWN:owner",
+  "to": "",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-shared-owner",
+  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "SHARED:owner",
+  "to": "",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-known-sharedWithUsers",
+  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "KNOWN:sharedWithUsers",
+  "to": "",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-shared-sharedWithUsers",
+  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "SHARED:sharedWithUsers",
+  "to": "",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-known-sharedWithUserGroups",
+  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "KNOWN:sharedWithUserGroups",
+  "to": "",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-shared-sharedWithUserGroups",
+  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "SHARED:sharedWithUserGroups",
+  "to": "",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-known-resources",
+  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "KNOWN:resources",
+  "to": "",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-shared-resources",
+  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "SHARED:resources",
+  "to": "",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-known-startOnDemand",
+  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "KNOWN:startOnDemand",
+  "to": "",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-shared-startOnDemand",
+  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "SHARED:startOnDemand",
+  "to": "",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-known-idleTimeoutMs",
+  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "KNOWN:idleTimeoutMs",
+  "to": "",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-shared-idleTimeoutMs",
+  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "SHARED:idleTimeoutMs",
+  "to": "",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-known-credentialTemplate",
+  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "KNOWN:credentialTemplate",
+  "to": "",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-shared-credentialTemplate",
+  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "SHARED:credentialTemplate",
+  "to": "",
+  "test": "tests/frontend/jsonImport.test.ts"
+ }
+]
