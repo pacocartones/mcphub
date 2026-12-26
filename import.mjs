@@ -27,6 +27,9 @@ const cases = [
   ['resources that is text', { c4: { ...stub, resources: 'x' } }],
   ['null values', { c5: { ...stub, description: null, owner: null, resources: null, credentialTemplate: null, sharedWithUsers: null, idleTimeoutMs: null, startOnDemand: null } }],
   ['empty values', { c6: { ...stub, description: '', owner: '', resources: {}, credentialTemplate: [], sharedWithUsers: [], idleTimeoutMs: 0, startOnDemand: false } }],
+  ['sharing list with a number, next to a good server', { e1: { ...stub, visibility: 'group', sharedWithUsers: [1] }, e2: stub }],
+  ['resource switched off with false', { e3: { ...stub, resources: { 'docs://guide': false } } }],
+  ['negative idle time', { e4: { ...stub, idleTimeoutMs: -1 } }],
   ['twenty with a description', Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`d${i}`, { ...stub, description: `n ${i}` }]))],
 ];
 const stored = async () => (await (await fetch(base + '/api/mcp-settings/export')).json()).data.mcpServers;

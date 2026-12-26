@@ -14,11 +14,11 @@ jobs:
       matrix:
         include:
           - {kind: form, leg: base, storage: file, sha: 8f104a81ea2da750df440d64bd1faccff3a490fd}
-          - {kind: form, leg: fix, storage: file, sha: 819afeacbc1cc12dc56f95a99f623b8347d34c77}
+          - {kind: form, leg: fix, storage: file, sha: bd3aa9e3079df4d6ff84420c19cd49e8dae716e7}
           - {kind: import, leg: base, storage: file, sha: 8f104a81ea2da750df440d64bd1faccff3a490fd}
-          - {kind: import, leg: fix, storage: file, sha: fce53c3b296a4ce72c614fdabf8afd6d7802ca85}
+          - {kind: import, leg: fix, storage: file, sha: 3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a}
           - {kind: import, leg: base, storage: db, sha: 8f104a81ea2da750df440d64bd1faccff3a490fd}
-          - {kind: import, leg: fix, storage: db, sha: fce53c3b296a4ce72c614fdabf8afd6d7802ca85}
+          - {kind: import, leg: fix, storage: db, sha: 3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a}
     env: {KIND: "${{ matrix.kind }}", STORAGE: "${{ matrix.storage }}"}
     steps:
       - uses: actions/checkout@v7
@@ -58,8 +58,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {piece: dp, sha: 819afeacbc1cc12dc56f95a99f623b8347d34c77}
-          - {piece: ji, sha: fce53c3b296a4ce72c614fdabf8afd6d7802ca85}
+          - {piece: dp, sha: bd3aa9e3079df4d6ff84420c19cd49e8dae716e7}
+          - {piece: ji, sha: 3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a}
     steps:
       - uses: actions/checkout@v7
         with: {path: kit, persist-credentials: false}

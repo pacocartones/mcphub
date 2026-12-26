@@ -1,7 +1,7 @@
 [
  {
   "name": "dp-dot",
-  "sha": "819afeacbc1cc12dc56f95a99f623b8347d34c77",
+  "sha": "bd3aa9e3079df4d6ff84420c19cd49e8dae716e7",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": ".replace(/\\./g, '~1')",
   "to": "",
@@ -9,7 +9,7 @@
  },
  {
   "name": "dp-tilde",
-  "sha": "819afeacbc1cc12dc56f95a99f623b8347d34c77",
+  "sha": "bd3aa9e3079df4d6ff84420c19cd49e8dae716e7",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": ".replace(/~/g, '~0')",
   "to": "",
@@ -17,7 +17,7 @@
  },
  {
   "name": "dp-unescape-tilde",
-  "sha": "819afeacbc1cc12dc56f95a99f623b8347d34c77",
+  "sha": "bd3aa9e3079df4d6ff84420c19cd49e8dae716e7",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": ".replace(/~0/g, '~')",
   "to": "",
@@ -25,7 +25,7 @@
  },
  {
   "name": "dp-unescape-dot",
-  "sha": "819afeacbc1cc12dc56f95a99f623b8347d34c77",
+  "sha": "bd3aa9e3079df4d6ff84420c19cd49e8dae716e7",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": ".replace(/~1/g, '.')",
   "to": "",
@@ -33,7 +33,7 @@
  },
  {
   "name": "dp-write",
-  "sha": "819afeacbc1cc12dc56f95a99f623b8347d34c77",
+  "sha": "bd3aa9e3079df4d6ff84420c19cd49e8dae716e7",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": "const keys = splitPath(path);",
   "to": "const keys = path.split('.');",
@@ -41,7 +41,7 @@
  },
  {
   "name": "dp-read",
-  "sha": "819afeacbc1cc12dc56f95a99f623b8347d34c77",
+  "sha": "bd3aa9e3079df4d6ff84420c19cd49e8dae716e7",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": "return splitPath(path).reduce(",
   "to": "return path.split('.').reduce(",
@@ -49,7 +49,7 @@
  },
  {
   "name": "dp-validate",
-  "sha": "819afeacbc1cc12dc56f95a99f623b8347d34c77",
+  "sha": "bd3aa9e3079df4d6ff84420c19cd49e8dae716e7",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": "const fullPath = joinPath(path, key);\n          const value = values?.[key];",
   "to": "const fullPath = path ? `${path}.${key}` : key;\n          const value = values?.[key];",
@@ -57,23 +57,23 @@
  },
  {
   "name": "dp-render",
-  "sha": "819afeacbc1cc12dc56f95a99f623b8347d34c77",
+  "sha": "bd3aa9e3079df4d6ff84420c19cd49e8dae716e7",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": "const fullPath = joinPath(path, key);\n    const value = getNested",
   "to": "const fullPath = path ? `${path}.${key}` : key;\n    const value = getNested",
   "test": "tests/frontend/dynamicForm.test.ts"
  },
  {
-  "name": "ji-batch",
-  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
-  "file": "src/controllers/serverController.ts",
-  "from": "          !(error instanceof CredentialBindingError) &&\n          !(error instanceof Stdio",
-  "to": "          !(error instanceof Stdio",
-  "test": "tests/controllers/serverController.test.ts"
+  "name": "dp-nesting",
+  "sha": "bd3aa9e3079df4d6ff84420c19cd49e8dae716e7",
+  "file": "frontend/src/components/ui/DynamicForm.tsx",
+  "from": "const fullPath = joinPath(path, key);\n          const value = values?.[key];",
+  "to": "const fullPath = joinPath('', key);\n          const value = values?.[key];",
+  "test": "tests/frontend/dynamicForm.test.ts"
  },
  {
   "name": "ji-known-description",
-  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "KNOWN:description",
   "to": "",
@@ -81,31 +81,15 @@
  },
  {
   "name": "ji-shared-description",
-  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "SHARED:description",
   "to": "",
   "test": "tests/frontend/jsonImport.test.ts"
  },
  {
-  "name": "ji-known-owner",
-  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
-  "file": "frontend/src/utils/jsonImport.ts",
-  "from": "KNOWN:owner",
-  "to": "",
-  "test": "tests/frontend/jsonImport.test.ts"
- },
- {
-  "name": "ji-shared-owner",
-  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
-  "file": "frontend/src/utils/jsonImport.ts",
-  "from": "SHARED:owner",
-  "to": "",
-  "test": "tests/frontend/jsonImport.test.ts"
- },
- {
   "name": "ji-known-sharedWithUsers",
-  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "KNOWN:sharedWithUsers",
   "to": "",
@@ -113,7 +97,7 @@
  },
  {
   "name": "ji-shared-sharedWithUsers",
-  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "SHARED:sharedWithUsers",
   "to": "",
@@ -121,7 +105,7 @@
  },
  {
   "name": "ji-known-sharedWithUserGroups",
-  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "KNOWN:sharedWithUserGroups",
   "to": "",
@@ -129,7 +113,7 @@
  },
  {
   "name": "ji-shared-sharedWithUserGroups",
-  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "SHARED:sharedWithUserGroups",
   "to": "",
@@ -137,7 +121,7 @@
  },
  {
   "name": "ji-known-resources",
-  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "KNOWN:resources",
   "to": "",
@@ -145,7 +129,7 @@
  },
  {
   "name": "ji-shared-resources",
-  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "SHARED:resources",
   "to": "",
@@ -153,7 +137,7 @@
  },
  {
   "name": "ji-known-startOnDemand",
-  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "KNOWN:startOnDemand",
   "to": "",
@@ -161,7 +145,7 @@
  },
  {
   "name": "ji-shared-startOnDemand",
-  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "SHARED:startOnDemand",
   "to": "",
@@ -169,7 +153,7 @@
  },
  {
   "name": "ji-known-idleTimeoutMs",
-  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "KNOWN:idleTimeoutMs",
   "to": "",
@@ -177,26 +161,98 @@
  },
  {
   "name": "ji-shared-idleTimeoutMs",
-  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "SHARED:idleTimeoutMs",
   "to": "",
   "test": "tests/frontend/jsonImport.test.ts"
  },
  {
-  "name": "ji-known-credentialTemplate",
-  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "name": "ji-names-array",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
   "file": "frontend/src/utils/jsonImport.ts",
-  "from": "KNOWN:credentialTemplate",
+  "from": "Array.isArray(value) && value.every((name)",
+  "to": "[value].flat().every((name)",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-names-type",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "typeof name === 'string' && name.trim() !== ''",
+  "to": "String(name).trim() !== ''",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-names-blank",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": " && name.trim() !== ''",
   "to": "",
   "test": "tests/frontend/jsonImport.test.ts"
  },
  {
-  "name": "ji-shared-credentialTemplate",
-  "sha": "fce53c3b296a4ce72c614fdabf8afd6d7802ca85",
+  "name": "ji-res-object",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
   "file": "frontend/src/utils/jsonImport.ts",
-  "from": "SHARED:credentialTemplate",
+  "from": "      typeof value === 'object' &&\n",
   "to": "",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-res-null",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "      value !== null &&\n",
+  "to": "",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-res-array",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "      !Array.isArray(value) &&\n",
+  "to": "",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-res-entry",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "typeof resource?.enabled === 'boolean'",
+  "to": "true",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-res-entry-null",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "resource?.enabled",
+  "to": "resource.enabled",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-idle-type",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "typeof value === 'number' && value > 0",
+  "to": "value > 0",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-idle-zero",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "typeof value === 'number' && value > 0",
+  "to": "typeof value === 'number'",
+  "test": "tests/frontend/jsonImport.test.ts"
+ },
+ {
+  "name": "ji-undefined",
+  "sha": "3911c28823e1d72d8eb6c45d059f4ab3ce1d6e4a",
+  "file": "frontend/src/utils/jsonImport.ts",
+  "from": "config[key] !== undefined && !isValid",
+  "to": "!isValid",
   "test": "tests/frontend/jsonImport.test.ts"
  }
 ]
