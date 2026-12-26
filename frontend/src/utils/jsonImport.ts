@@ -52,6 +52,12 @@ const KNOWN_KEYS = new Set<keyof ServerConfig | string>([
   'tags',
   'repositoryUrl',
   'documentationUrl',
+  'description',
+  'sharedWithUsers',
+  'sharedWithUserGroups',
+  'resources',
+  'startOnDemand',
+  'idleTimeoutMs',
 ]);
 
 // Known keys that do not depend on the transport. They are accepted above, so
@@ -68,7 +74,37 @@ const SHARED_KEYS = [
   'prompts',
   'passthroughHeaders',
   'proxy',
+  'description',
+  'sharedWithUsers',
+  'sharedWithUserGroups',
+  'resources',
+  'startOnDemand',
+  'idleTimeoutMs',
 ] as const satisfies readonly (keyof ServerConfig)[];
+
+const isNameList = (value: unknown): boolean =>
+  Array.isArray(value) && value.every((name) => typeof name === 'string' && name.trim() !== '');
+
+// The hub ignores, misreads or rejects these values when their type is wrong.
+const FIELD_TYPES: Record<string, [(value: any) => boolean, string]> = {
+  description: [(value) => typeof value === 'string', 'a string'],
+  sharedWithUsers: [isNameList, 'an array of names'],
+  sharedWithUserGroups: [isNameList, 'an array of names'],
+  resources: [
+    (value) =>
+      typeof value === 'object' &&
+      value !== null &&
+      !Array.isArray(value) &&
+      Object.values<any>(value).every(
+        (resource) =>
+          typeof resource?.enabled === 'boolean' &&
+          ['string', 'undefined'].includes(typeof resource.description),
+      ),
+    'an object like {"<uri>": {"enabled": false}}',
+  ],
+  startOnDemand: [(value) => typeof value === 'boolean', 'true or false'],
+  idleTimeoutMs: [(value) => Number.isFinite(value) && value > 0, 'a positive number'],
+};
 
 /**
  * Normalize imported server configs and collect human-readable issues.
@@ -184,6 +220,27 @@ export const normalizeImportedServers = (parsed: ImportJsonFormat): NormalizeRes
         name,
         message: `unsupported type "${config.type}".${suggestion}`,
       });
+      continue;
+    }
+
+    const wrongTypes = Object.entries(FIELD_TYPES).filter(
+      ([key, [isValid]]) => config[key] !== undefined && !isValid(config[key]),
+    );
+    if (wrongTypes.length > 0) {
+      issues.push(
+        ...wrongTypes.map(([key, [, type]]) => ({ name, message: `"${key}" must be ${type}.` })),
+      );
+      continue;
+    }
+
+    // The hub ignores the sharing lists for any other visibility.
+    const unusedLists = (['sharedWithUsers', 'sharedWithUserGroups'] as const).filter(
+      (key) => config[key]?.length && config.visibility !== 'group',
+    );
+    if (unusedLists.length > 0) {
+      issues.push(
+        ...unusedLists.map((key) => ({ name, message: `"${key}" needs "visibility": "group".` })),
+      );
       continue;
     }
 
