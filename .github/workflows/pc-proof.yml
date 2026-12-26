@@ -1,0 +1,40 @@
+# Fork-only proof, never sent upstream. scripts/fork_proof.py --kit ts fills the @...@ and pushes this file alone to a new
+# branch of our fork, beside proof_kit.py (its docstring says what each part checks).
+name: pc-proof
+on:
+  push:
+    branches: ["pc/caza-203-DP1-proof5"]
+permissions:
+  contents: read
+env:
+  KIT: ts
+  BASE: "8f104a81ea2da750df440d64bd1faccff3a490fd"
+  RED: "35dc3aa8336e4b6bcf956e6b52dce5ac343fddc1"
+  GREEN: "cd302076f4924daca589797d0813edd79b9dc5c8"
+  REVERT: "a14596dbaad77186a1ada048e4b1829489a36858"
+  MUTATION: ""
+  SETUP: "corepack enable && pnpm install --frozen-lockfile"
+  RUNNER: "pnpm exec jest --ci --watchAll=false"
+  TEST: "tests/frontend/dynamicForm.test.ts"
+  REASON: "user\\.fields"
+  REPEAT: "10"
+  SUITE: "pnpm test:ci"
+  CASES: ""
+jobs:
+  proof:
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["alone", "suite-red", "suite-green"]
+    steps:
+      - uses: actions/checkout@v7
+        with: {path: kit, persist-credentials: false}
+      - uses: actions/checkout@v7
+        with: {path: src, ref: "cd302076f4924daca589797d0813edd79b9dc5c8", fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-node@v6
+        with: {node-version: "22"}
+      - run: /usr/bin/python3 -X utf8 "$GITHUB_WORKSPACE/kit/proof_kit.py" "${{ matrix.part }}"
+        working-directory: src
