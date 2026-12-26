@@ -595,6 +595,38 @@ describe('serverController - server name charset validation', () => {
     );
   });
 
+  it('reports an invalid credential slot as a failed item in batch import', async () => {
+    const { json, status, response } = createResponse();
+    const credentialTemplate = [{ target: 'env', name: 'API_KEY' }];
+    const request = {
+      body: {
+        servers: [
+          { name: 'ok-server', config: validConfig },
+          { name: 'bad-slot', config: { ...validConfig, credentialTemplate } },
+        ],
+      },
+      user: adminUser,
+    } as unknown as Request;
+
+    await batchCreateServers(request, response);
+
+    expect(json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          results: [
+            { name: 'ok-server', success: true },
+            {
+              name: 'bad-slot',
+              success: false,
+              message: expect.stringContaining('Invalid credential slot'),
+            },
+          ],
+        }),
+      }),
+    );
+    expect(status).toHaveBeenCalledWith(207);
+  });
+
   it('rejects an invalid newName when renaming', async () => {
     mockServerDao.findById.mockResolvedValue({
       name: 'old-server',

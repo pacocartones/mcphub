@@ -180,6 +180,39 @@ describe('normalizeImportedServers accepted fields', () => {
     ]);
   });
 
+  it('keeps every documented field of a stdio server', () => {
+    const tavily = {
+      type: 'stdio' as const,
+      command: 'npx',
+      args: ['-y', 'tavily-mcp'],
+      description: 'Web search',
+      owner: 'admin',
+      visibility: 'group' as const,
+      sharedWithUsers: ['alice'],
+      sharedWithUserGroups: ['research'],
+      resources: { 'docs://guide': { enabled: false } },
+      startOnDemand: true,
+      idleTimeoutMs: 300000,
+      credentialTemplate: [
+        { target: 'env' as const, name: 'TAVILY_API_KEY', label: 'Tavily API key' },
+      ],
+    };
+
+    const { servers, issues } = normalizeImportedServers({ mcpServers: { tavily } });
+
+    expect(issues).toEqual([]);
+    expect(servers).toEqual([{ name: 'tavily', config: tavily }]);
+  });
+
+  it('still reports a field that is not a server setting', () => {
+    const { servers, issues } = normalizeImportedServers({
+      mcpServers: { local: { command: 'npx', id: 'other-hub-id', auth: {} } as any },
+    });
+
+    expect(servers).toEqual([]);
+    expect(issues[0].message).toContain('unknown field(s) "id", "auth"');
+  });
+
   it('keeps the proxy configuration on a stdio server', () => {
     const proxy = { enabled: true, type: 'socks5' as const, host: '127.0.0.1', port: 1080 };
     const { servers, issues } = normalizeImportedServers({

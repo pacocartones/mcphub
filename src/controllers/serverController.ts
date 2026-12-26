@@ -1056,6 +1056,7 @@ export const batchCreateServers = async (req: Request, res: Response): Promise<v
         validation = validateServerConfig(name, config);
       } catch (error) {
         if (
+          !(error instanceof CredentialBindingError) &&
           !(error instanceof StdioOptionsError) &&
           !(error instanceof ServerConfigValidationError)
         )
