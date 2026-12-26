@@ -30,13 +30,20 @@ const cases = [
   ['sharing list with a number, next to a good server', { e1: { ...stub, visibility: 'group', sharedWithUsers: [1] }, e2: stub }],
   ['resource switched off with false', { e3: { ...stub, resources: { 'docs://guide': false } } }],
   ['negative idle time', { e4: { ...stub, idleTimeoutMs: -1 } }],
+  ['route first, all with a description', { f1: { type: 'route', description: 'Route', route: { primary: 'f2', members: { eu: 'f2', us: 'f3' } } }, f2: { ...stub, description: 'EU' }, f3: { ...stub, description: 'US' } }],
+  ['route shared with a group', { f4: { type: 'route', visibility: 'group', sharedWithUsers: ['alice'], route: { primary: 'a1', members: { eu: 'a1' } } } }],
+  ['route with a wrong type', { f5: { type: 'route', description: 42, route: { primary: 'a1', members: { eu: 'a1' } } } }],
+  ['route whose member is refused', { g1: { type: 'route', route: { primary: 'g2', members: { eu: 'g2' } } }, g2: { ...stub, owner: 'admin' }, g3: stub }],
+  ['route with a description whose member is refused', { g4: { type: 'route', description: 'Route', route: { primary: 'g5', members: { eu: 'g5' } } }, g5: { ...stub, owner: 'admin' }, g6: stub }],
+  ['wrong buffer size next to a good server', { h1: { ...stub, options: { maxBufferSize: 0 } }, h2: stub }],
+  ['wrong buffer size alone', { h3: { ...stub, options: { maxBufferSize: 0 } } }],
   ['twenty with a description', Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`d${i}`, { ...stub, description: `n ${i}` }]))],
 ];
 const stored = async () => (await (await fetch(base + '/api/mcp-settings/export')).json()).data.mcpServers;
 const pick = (c) => c ? JSON.stringify(Object.fromEntries(FIELDS.filter((f) => c[f] !== undefined).map((f) => [f, c[f]]))) : 'absent';
 if (process.argv[2] === 'after') {
   const all = await stored();
-  for (const n of ['a2', 'a3', 'a4', 'a5', 'a6', 'a8']) console.log(`RESTART ${n}\t${pick(all[n])}`);
+  for (const n of ['a2', 'a3', 'a4', 'a5', 'a6', 'a8', 'f1', 'f4']) console.log(`RESTART ${n}\t${pick(all[n])}`);
   const r = await fetch(base + '/api/servers'); const list = (await r.json()).data;
   console.log(`RESTART list\t${r.status}, ${list.length} servers`);
   process.exit(0);
@@ -65,8 +72,8 @@ for (const [label, mcpServers] of cases) {
       if (await message.count()) said = await message.innerText();
     }
     const all = await stored(); const names = Object.keys(mcpServers);
-    const kept = names.length > 2 ? `${names.filter((n) => all[n]?.description).length} of ${names.length} with description` : names.map((n) => `${n} ${pick(all[n])}`).join(' ');
-    console.log(`CASE ${label}\t${batch || 'not sent'}; ${kept}${said ? '; says: ' + said.replace(/\s+/g, ' ') : ''}`);
+    const kept = names.length > 3 ? `${names.filter((n) => all[n]?.description).length} of ${names.length} with description` : names.map((n) => `${n} ${pick(all[n])}`).join(' ');
+    console.log(`CASE ${label}\t${batch || 'not sent'}; ${kept}; dialog ${(await modal.count()) ? 'open' : 'closed'}${said ? '; says: ' + said.replace(/\s+/g, ' ') : ''}`);
   } catch (e) {
     bad++; console.log(`CASE ${label}\tDRIVER ERROR ${String(e).split('\n').slice(0, 3).join(' ')}`);
     await page.screenshot({ path: `${out}/ERR-${label.replace(/\W+/g, '-')}.png` });
