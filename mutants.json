@@ -73,7 +73,7 @@
  },
  {
   "name": "ji-known-description",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "KNOWN:description",
   "to": "",
@@ -81,7 +81,7 @@
  },
  {
   "name": "ji-shared-description",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "SHARED:description",
   "to": "",
@@ -89,7 +89,7 @@
  },
  {
   "name": "ji-known-sharedWithUsers",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "KNOWN:sharedWithUsers",
   "to": "",
@@ -97,7 +97,7 @@
  },
  {
   "name": "ji-shared-sharedWithUsers",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "SHARED:sharedWithUsers",
   "to": "",
@@ -105,7 +105,7 @@
  },
  {
   "name": "ji-known-sharedWithUserGroups",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "KNOWN:sharedWithUserGroups",
   "to": "",
@@ -113,7 +113,7 @@
  },
  {
   "name": "ji-shared-sharedWithUserGroups",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "SHARED:sharedWithUserGroups",
   "to": "",
@@ -121,7 +121,7 @@
  },
  {
   "name": "ji-known-resources",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "KNOWN:resources",
   "to": "",
@@ -129,7 +129,7 @@
  },
  {
   "name": "ji-shared-resources",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "SHARED:resources",
   "to": "",
@@ -137,7 +137,7 @@
  },
  {
   "name": "ji-known-startOnDemand",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "KNOWN:startOnDemand",
   "to": "",
@@ -145,7 +145,7 @@
  },
  {
   "name": "ji-shared-startOnDemand",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "SHARED:startOnDemand",
   "to": "",
@@ -153,7 +153,7 @@
  },
  {
   "name": "ji-known-idleTimeoutMs",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "KNOWN:idleTimeoutMs",
   "to": "",
@@ -161,7 +161,7 @@
  },
  {
   "name": "ji-shared-idleTimeoutMs",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "SHARED:idleTimeoutMs",
   "to": "",
@@ -169,7 +169,7 @@
  },
  {
   "name": "ji-names-array",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "Array.isArray(value) && value.every((name)",
   "to": "[value].flat().every((name)",
@@ -177,7 +177,7 @@
  },
  {
   "name": "ji-names-type",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "typeof name === 'string' && name.trim() !== ''",
   "to": "String(name).trim() !== ''",
@@ -185,7 +185,7 @@
  },
  {
   "name": "ji-names-blank",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": " && name.trim() !== ''",
   "to": "",
@@ -193,7 +193,7 @@
  },
  {
   "name": "ji-res-object",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "      typeof value === 'object' &&\n",
   "to": "",
@@ -201,7 +201,7 @@
  },
  {
   "name": "ji-res-null",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "      value !== null &&\n",
   "to": "",
@@ -209,7 +209,7 @@
  },
  {
   "name": "ji-res-array",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "      !Array.isArray(value) &&\n",
   "to": "",
@@ -217,7 +217,7 @@
  },
  {
   "name": "ji-res-entry",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "typeof resource?.enabled === 'boolean'",
   "to": "true",
@@ -225,7 +225,7 @@
  },
  {
   "name": "ji-res-entry-null",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "resource?.enabled",
   "to": "resource.enabled",
@@ -233,7 +233,7 @@
  },
  {
   "name": "ji-undefined",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "config[key] !== undefined && !isValid",
   "to": "!isValid",
@@ -241,7 +241,7 @@
  },
  {
   "name": "ji-idle-finite",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "Number.isFinite(value) && value > 0",
   "to": "value > 0",
@@ -249,7 +249,7 @@
  },
  {
   "name": "ji-idle-zero",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "Number.isFinite(value) && value > 0",
   "to": "Number.isFinite(value)",
@@ -257,7 +257,7 @@
  },
  {
   "name": "ji-res-description",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "['string', 'undefined'].includes(typeof resource.description)",
   "to": "true",
@@ -265,7 +265,7 @@
  },
  {
   "name": "ji-res-description-needed",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "['string', 'undefined']",
   "to": "['string']",
@@ -273,7 +273,7 @@
  },
  {
   "name": "ji-share-empty",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "config[key]?.length && config",
   "to": "config[key] && config",
@@ -281,7 +281,7 @@
  },
  {
   "name": "ji-share-visibility",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": " && config.visibility !== 'group'",
   "to": "",
@@ -289,7 +289,7 @@
  },
  {
   "name": "ji-share-off",
-  "sha": "da56a22d2ad6c90340781eee272946c0c656a406",
+  "sha": "0efb82fc99190f701e669bd69dc2deb34a47c19a",
   "file": "frontend/src/utils/jsonImport.ts",
   "from": "if (unusedLists.length > 0)",
   "to": "if (false)",
