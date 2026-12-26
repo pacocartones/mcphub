@@ -18,6 +18,8 @@ const cases = [
   ['plain and nested names', 'probe', 'plain', [text('owner', 'acme'), text('page', '2')]],
   ['value from JSON mode, back to the form', 'probe', 'needed', [['json', '{"filter.name":"docs"}']]],
   ['form saved before the update', 'probe', 'fields', [], { user: { fields: ['id'] }, 'user.fields': [] }],
+  ['form saved by the new version', 'probe', 'fields', [], { 'user.fields': ['id'] }],
+  ['required name saved before the update', 'probe', 'needed', [], { 'filter.name': '', 'page.size': null, filter: { name: 'docs' }, page: { size: 20 } }],
   ['prompt argument with a dot', 'probe', 'greet', [text('user.name', 'Ada')], null, 'Prompts'],
 ];
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\~]/g, '\\$&');
