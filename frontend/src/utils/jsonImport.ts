@@ -52,12 +52,6 @@ const KNOWN_KEYS = new Set<keyof ServerConfig | string>([
   'tags',
   'repositoryUrl',
   'documentationUrl',
-  'description',
-  'sharedWithUsers',
-  'sharedWithUserGroups',
-  'resources',
-  'startOnDemand',
-  'idleTimeoutMs',
 ]);
 
 // Known keys that do not depend on the transport. They are accepted above, so
@@ -74,33 +68,7 @@ const SHARED_KEYS = [
   'prompts',
   'passthroughHeaders',
   'proxy',
-  'description',
-  'sharedWithUsers',
-  'sharedWithUserGroups',
-  'resources',
-  'startOnDemand',
-  'idleTimeoutMs',
 ] as const satisfies readonly (keyof ServerConfig)[];
-
-const isNameList = (value: unknown): boolean =>
-  Array.isArray(value) && value.every((name) => typeof name === 'string' && name.trim() !== '');
-
-// The hub ignores or misreads these values when their type is wrong, so the import names them.
-const FIELD_TYPES: Record<string, [(value: any) => boolean, string]> = {
-  description: [(value) => typeof value === 'string', 'a string'],
-  sharedWithUsers: [isNameList, 'an array of names'],
-  sharedWithUserGroups: [isNameList, 'an array of names'],
-  resources: [
-    (value) =>
-      typeof value === 'object' &&
-      value !== null &&
-      !Array.isArray(value) &&
-      Object.values<any>(value).every((resource) => typeof resource?.enabled === 'boolean'),
-    'an object like {"<uri>": {"enabled": false}}',
-  ],
-  startOnDemand: [(value) => typeof value === 'boolean', 'true or false'],
-  idleTimeoutMs: [(value) => typeof value === 'number' && value > 0, 'a positive number'],
-};
 
 /**
  * Normalize imported server configs and collect human-readable issues.
@@ -216,16 +184,6 @@ export const normalizeImportedServers = (parsed: ImportJsonFormat): NormalizeRes
         name,
         message: `unsupported type "${config.type}".${suggestion}`,
       });
-      continue;
-    }
-
-    const wrongTypes = Object.entries(FIELD_TYPES).filter(
-      ([key, [isValid]]) => config[key] !== undefined && !isValid(config[key]),
-    );
-    if (wrongTypes.length > 0) {
-      issues.push(
-        ...wrongTypes.map(([key, [, type]]) => ({ name, message: `"${key}" must be ${type}.` })),
-      );
       continue;
     }
 
