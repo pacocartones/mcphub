@@ -14,7 +14,7 @@ jobs:
       matrix:
         include:
           - {kind: form, leg: base, storage: file, sha: 8f104a81ea2da750df440d64bd1faccff3a490fd}
-          - {kind: form, leg: fix, storage: file, sha: a03ea15d4f035fbcf894adfb44909cf90b8ce5e3}
+          - {kind: form, leg: fix, storage: file, sha: cd302076f4924daca589797d0813edd79b9dc5c8}
     env: {KIND: "${{ matrix.kind }}", STORAGE: "${{ matrix.storage }}"}
     steps:
       - uses: actions/checkout@v7
@@ -54,7 +54,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {piece: dp, sha: a03ea15d4f035fbcf894adfb44909cf90b8ce5e3}
+          - {piece: dp, sha: cd302076f4924daca589797d0813edd79b9dc5c8}
     steps:
       - uses: actions/checkout@v7
         with: {path: kit, persist-credentials: false}

@@ -1,7 +1,7 @@
 [
  {
   "name": "dp-dot",
-  "sha": "a03ea15d4f035fbcf894adfb44909cf90b8ce5e3",
+  "sha": "cd302076f4924daca589797d0813edd79b9dc5c8",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": ".replace(/\\./g, '~1')",
   "to": "",
@@ -9,7 +9,7 @@
  },
  {
   "name": "dp-tilde",
-  "sha": "a03ea15d4f035fbcf894adfb44909cf90b8ce5e3",
+  "sha": "cd302076f4924daca589797d0813edd79b9dc5c8",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": ".replace(/~/g, '~0')",
   "to": "",
@@ -17,7 +17,7 @@
  },
  {
   "name": "dp-unescape-tilde",
-  "sha": "a03ea15d4f035fbcf894adfb44909cf90b8ce5e3",
+  "sha": "cd302076f4924daca589797d0813edd79b9dc5c8",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": ".replace(/~0/g, '~')",
   "to": "",
@@ -25,7 +25,7 @@
  },
  {
   "name": "dp-unescape-dot",
-  "sha": "a03ea15d4f035fbcf894adfb44909cf90b8ce5e3",
+  "sha": "cd302076f4924daca589797d0813edd79b9dc5c8",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": ".replace(/~1/g, '.')",
   "to": "",
@@ -33,7 +33,7 @@
  },
  {
   "name": "dp-write",
-  "sha": "a03ea15d4f035fbcf894adfb44909cf90b8ce5e3",
+  "sha": "cd302076f4924daca589797d0813edd79b9dc5c8",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": "const keys = splitPath(path);",
   "to": "const keys = path.split('.');",
@@ -41,7 +41,7 @@
  },
  {
   "name": "dp-read",
-  "sha": "a03ea15d4f035fbcf894adfb44909cf90b8ce5e3",
+  "sha": "cd302076f4924daca589797d0813edd79b9dc5c8",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": "return splitPath(path).reduce(",
   "to": "return path.split('.').reduce(",
@@ -49,7 +49,7 @@
  },
  {
   "name": "dp-validate",
-  "sha": "a03ea15d4f035fbcf894adfb44909cf90b8ce5e3",
+  "sha": "cd302076f4924daca589797d0813edd79b9dc5c8",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": "const fullPath = joinPath(path, key);\n          const value = values?.[key];",
   "to": "const fullPath = path ? `${path}.${key}` : key;\n          const value = values?.[key];",
@@ -57,7 +57,7 @@
  },
  {
   "name": "dp-render",
-  "sha": "a03ea15d4f035fbcf894adfb44909cf90b8ce5e3",
+  "sha": "cd302076f4924daca589797d0813edd79b9dc5c8",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": "const fullPath = joinPath(path, key);\n    const value = getNested",
   "to": "const fullPath = path ? `${path}.${key}` : key;\n    const value = getNested",
@@ -65,7 +65,7 @@
  },
  {
   "name": "dp-nesting",
-  "sha": "a03ea15d4f035fbcf894adfb44909cf90b8ce5e3",
+  "sha": "cd302076f4924daca589797d0813edd79b9dc5c8",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": "const fullPath = joinPath(path, key);\n          const value = values?.[key];",
   "to": "const fullPath = joinPath('', key);\n          const value = values?.[key];",
@@ -73,7 +73,7 @@
  },
  {
   "name": "dp-saved-off",
-  "sha": "a03ea15d4f035fbcf894adfb44909cf90b8ce5e3",
+  "sha": "cd302076f4924daca589797d0813edd79b9dc5c8",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": "...restoreDottedNames(jsonSchema.properties, initialValues, parsedData)",
   "to": "...parsedData",
@@ -81,7 +81,7 @@
  },
  {
   "name": "dp-saved-declared",
-  "sha": "a03ea15d4f035fbcf894adfb44909cf90b8ce5e3",
+  "sha": "cd302076f4924daca589797d0813edd79b9dc5c8",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": "rest.length === 0 || properties[root]",
   "to": "rest.length === 0",
@@ -89,7 +89,7 @@
  },
  {
   "name": "dp-saved-undefined",
-  "sha": "a03ea15d4f035fbcf894adfb44909cf90b8ce5e3",
+  "sha": "cd302076f4924daca589797d0813edd79b9dc5c8",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": "    if (value === undefined) continue;\n",
   "to": "",
@@ -97,7 +97,7 @@
  },
  {
   "name": "dp-saved-stray",
-  "sha": "a03ea15d4f035fbcf894adfb44909cf90b8ce5e3",
+  "sha": "cd302076f4924daca589797d0813edd79b9dc5c8",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": "    delete values[root];\n",
   "to": "",
@@ -105,7 +105,7 @@
  },
  {
   "name": "dp-saved-own-key",
-  "sha": "a03ea15d4f035fbcf894adfb44909cf90b8ce5e3",
+  "sha": "cd302076f4924daca589797d0813edd79b9dc5c8",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": "Object.getOwnPropertyDescriptor(Object(current), key)?.value",
   "to": "current?.[key]",
@@ -113,7 +113,7 @@
  },
  {
   "name": "dp-saved-null",
-  "sha": "a03ea15d4f035fbcf894adfb44909cf90b8ce5e3",
+  "sha": "cd302076f4924daca589797d0813edd79b9dc5c8",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": "Object(current), key",
   "to": "current, key",
@@ -121,7 +121,7 @@
  },
  {
   "name": "dp-saved-wins",
-  "sha": "a03ea15d4f035fbcf894adfb44909cf90b8ce5e3",
+  "sha": "cd302076f4924daca589797d0813edd79b9dc5c8",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": "JSON.stringify(saved[name] ?? initial[name]) !== JSON.stringify(initial[name])",
   "to": "false",
@@ -129,7 +129,7 @@
  },
  {
   "name": "dp-saved-missing",
-  "sha": "a03ea15d4f035fbcf894adfb44909cf90b8ce5e3",
+  "sha": "cd302076f4924daca589797d0813edd79b9dc5c8",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": "saved[name] ?? initial[name]",
   "to": "saved[name]",
@@ -137,7 +137,7 @@
  },
  {
   "name": "dp-saved-default",
-  "sha": "a03ea15d4f035fbcf894adfb44909cf90b8ce5e3",
+  "sha": "cd302076f4924daca589797d0813edd79b9dc5c8",
   "file": "frontend/src/components/ui/DynamicForm.tsx",
   "from": "JSON.stringify(saved[name] ?? initial[name]) !== JSON.stringify(initial[name])",
   "to": "saved[name]",
