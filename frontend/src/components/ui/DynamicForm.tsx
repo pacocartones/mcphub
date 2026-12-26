@@ -30,35 +30,6 @@ const omitBlankFields = (schema: JsonSchema | undefined, value: any): any => {
   );
 };
 
-// A path joins its keys with dots, so a dot that belongs to a key is escaped.
-const joinPath = (path: string, key: string): string => {
-  const escaped = key.replace(/~/g, '~0').replace(/\./g, '~1');
-  return path ? `${path}.${escaped}` : escaped;
-};
-
-const splitPath = (path: string): string[] =>
-  path.split('.').map((key) => key.replace(/~1/g, '.').replace(/~0/g, '~'));
-
-// Forms saved by v1.4.2 and earlier hold `user.fields` as { user: { fields } }.
-const restoreDottedNames = (
-  properties: Record<string, JsonSchema> = {},
-  saved: Record<string, any>,
-): Record<string, any> => {
-  const values = { ...saved };
-  for (const name of Object.keys(properties)) {
-    const [root, ...rest] = name.split('.');
-    if (rest.length === 0 || properties[root]) continue;
-    const value = rest.reduce(
-      (current, key) => Object.getOwnPropertyDescriptor(Object(current), key)?.value,
-      saved[root],
-    );
-    if (value === undefined) continue;
-    values[name] = value;
-    delete values[root];
-  }
-  return values;
-};
-
 interface DynamicFormProps {
   schema: ToolInputSchema;
   onSubmit: (values: Record<string, any>) => void;
@@ -174,10 +145,7 @@ const DynamicForm: React.FC<DynamicFormProps> = ({
         if (savedData) {
           const parsedData = JSON.parse(savedData);
           // Merge saved data with initial values, preserving structure
-          initialValues = {
-            ...initialValues,
-            ...restoreDottedNames(jsonSchema.properties, parsedData),
-          };
+          initialValues = { ...initialValues, ...parsedData };
         }
       } catch (error) {
         console.warn('Failed to load saved form data:', error);
@@ -242,7 +210,7 @@ const DynamicForm: React.FC<DynamicFormProps> = ({
   const handleInputChange = (path: string, value: any) => {
     setFormValues((prev) => {
       const newValues = { ...prev };
-      const keys = splitPath(path);
+      const keys = path.split('.');
       let current = newValues;
 
       for (let i = 0; i < keys.length - 1; i++) {
@@ -290,7 +258,7 @@ const DynamicForm: React.FC<DynamicFormProps> = ({
     const validateObject = (schema: JsonSchema, values: any, path: string = '') => {
       if (schema.type === 'object' && schema.properties) {
         Object.entries(schema.properties).forEach(([key, propSchema]) => {
-          const fullPath = joinPath(path, key);
+          const fullPath = path ? `${path}.${key}` : key;
           const value = values?.[key];
 
           // Check required fields
@@ -348,7 +316,7 @@ const DynamicForm: React.FC<DynamicFormProps> = ({
   };
 
   const getNestedValue = (obj: any, path: string): any => {
-    return splitPath(path).reduce((current, key) => current?.[key], obj);
+    return path.split('.').reduce((current, key) => current?.[key], obj);
   };
 
   const renderObjectField = (
@@ -433,7 +401,7 @@ const DynamicForm: React.FC<DynamicFormProps> = ({
   };
 
   const renderField = (key: string, propSchema: JsonSchema, path: string = ''): React.ReactNode => {
-    const fullPath = joinPath(path, key);
+    const fullPath = path ? `${path}.${key}` : key;
     const value = getNestedValue(formValues, fullPath);
     const error = errors[fullPath]; // Handle array type
     if (propSchema.type === 'array') {
