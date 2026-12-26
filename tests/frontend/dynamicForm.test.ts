@@ -263,6 +263,31 @@ describe('DynamicForm parameter names with a dot', () => {
     expect(form.texts()).not.toContain(error);
   });
 
+  it('shows the error of a nested parameter on its own field', () => {
+    const text = { type: 'string' };
+    const form = mountForm({
+      type: 'object',
+      properties: {
+        user: { type: 'object', properties: { 'first.name': text }, required: ['first.name'] },
+        'user.first.name': text,
+      },
+    });
+    const errors = () => form.texts().filter((shown) => shown === 'first.name is required');
+
+    form.trySubmit();
+    expect(errors()).toHaveLength(1);
+
+    type(form.textInputs()[1], 'outer');
+    expect(errors()).toHaveLength(1);
+
+    type(form.textInputs()[0], 'inner');
+    expect(errors()).toHaveLength(0);
+    expect(form.submit()).toEqual({
+      user: { 'first.name': 'inner' },
+      'user.first.name': 'outer',
+    });
+  });
+
   it('keeps names apart that differ only in a dot, a tilde or the nesting', () => {
     const text = { type: 'string' };
     const form = mountForm({
