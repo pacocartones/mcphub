@@ -180,6 +180,87 @@ describe('normalizeImportedServers accepted fields', () => {
     ]);
   });
 
+  it.each([
+    ['stdio', { type: 'stdio' as const, command: 'npx', args: [] }],
+    ['streamable-http', { type: 'streamable-http' as const, url: 'https://example.com/mcp' }],
+    ['openapi', { type: 'openapi' as const, openapi: { url: 'https://example.com/api.json' } }],
+  ])('keeps the description, sharing, resources and on-demand settings on %s', (_type, base) => {
+    const config = {
+      ...base,
+      description: 'Web search',
+      visibility: 'group' as const,
+      sharedWithUsers: ['alice'],
+      sharedWithUserGroups: ['research'],
+      resources: { 'docs://guide': { enabled: false, description: 'Guide' } },
+      startOnDemand: true,
+      idleTimeoutMs: 60000,
+    };
+
+    const { servers, issues } = normalizeImportedServers({ mcpServers: { search: config } });
+
+    expect(issues).toEqual([]);
+    expect(servers).toEqual([{ name: 'search', config }]);
+  });
+
+  it('accepts their empty values', () => {
+    const config = {
+      type: 'stdio' as const,
+      command: 'npx',
+      args: [],
+      description: '',
+      sharedWithUsers: [],
+      resources: {},
+      startOnDemand: false,
+    };
+
+    const { servers, issues } = normalizeImportedServers({ mcpServers: { search: config } });
+
+    expect(issues).toEqual([]);
+    expect(servers).toEqual([{ name: 'search', config }]);
+  });
+
+  it.each([
+    ['description', 42, 'a string'],
+    ['sharedWithUsers', 'alice', 'an array of names'],
+    ['sharedWithUsers', [1], 'an array of names'],
+    ['sharedWithUserGroups', [' '], 'an array of names'],
+    ['resources', null, 'an object like {"<uri>": {"enabled": false}}'],
+    ['resources', 'docs://guide', 'an object like {"<uri>": {"enabled": false}}'],
+    ['resources', 5, 'an object like {"<uri>": {"enabled": false}}'],
+    ['resources', [], 'an object like {"<uri>": {"enabled": false}}'],
+    ['resources', { 'docs://guide': false }, 'an object like {"<uri>": {"enabled": false}}'],
+    ['resources', { 'docs://guide': null }, 'an object like {"<uri>": {"enabled": false}}'],
+    [
+      'resources',
+      { 'docs://guide': { enabled: true, description: 42 } },
+      'an object like {"<uri>": {"enabled": false}}',
+    ],
+    ['startOnDemand', 'true', 'true or false'],
+    ['idleTimeoutMs', '60000', 'a positive number'],
+    ['idleTimeoutMs', 0, 'a positive number'],
+  ])('reports %s set to %j and imports the other servers', (field, value, expected) => {
+    const { servers, issues } = normalizeImportedServers({
+      mcpServers: { bad: { command: 'npx', [field]: value }, good: { command: 'npx' } },
+    });
+
+    expect(issues).toEqual([{ name: 'bad', message: `"${field}" must be ${expected}.` }]);
+    expect(servers.map(({ name }) => name)).toEqual(['good']);
+  });
+
+  it.each([
+    ['sharedWithUsers', undefined],
+    ['sharedWithUserGroups', 'public' as const],
+  ])('reports %s with visibility %s', (field, visibility) => {
+    const { servers, issues } = normalizeImportedServers({
+      mcpServers: { search: { command: 'npx', visibility, [field]: ['alice'] } },
+    });
+
+    expect(servers).toEqual([]);
+    expect(issues).toEqual([
+      { name: 'search', message: `"${field}" needs "visibility": "group".` },
+    ]);
+  });
+
   it('keeps the proxy configuration on a stdio server', () => {
     const proxy = { enabled: true, type: 'socks5' as const, host: '127.0.0.1', port: 1080 };
     const { servers, issues } = normalizeImportedServers({
