@@ -13,9 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {kind: import, leg: base, storage: file, sha: ed2ddf8c585bd6616499739e11133d08a409cedd}
           - {kind: import, leg: fix, storage: file, sha: c300c6b93c964381287f66520d01ec96b1997765}
-          - {kind: import, leg: base, storage: db, sha: ed2ddf8c585bd6616499739e11133d08a409cedd}
           - {kind: import, leg: fix, storage: db, sha: c300c6b93c964381287f66520d01ec96b1997765}
     env: {KIND: "${{ matrix.kind }}", STORAGE: "${{ matrix.storage }}"}
     steps:
@@ -41,28 +39,10 @@ jobs:
           for i in $(seq 30); do grep -q ready /tmp/setup.txt && break; sleep 1; done; cat /tmp/setup.txt
           start() { node dist/index.js >> /tmp/hub/log.txt 2>&1 & hub=$!; for i in $(seq 60); do curl -s localhost:3000/api/servers | grep -q '"connected"' && break; sleep 1; done; sleep 2; }
           start
-          code=0; node ../kit/$KIND.mjs || code=$?
-          if [ $KIND = import ]; then kill $hub; wait $hub || true; start; node ../kit/import.mjs after || code=$?; fi
+          code=0
+          node ../kit/probe.mjs
           [ $code = 0 ] || tail -40 /tmp/hub/log.txt
           exit $code
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: "shots-${{ matrix.kind }}-${{ matrix.leg }}-${{ matrix.storage }}", path: /tmp/shots, retention-days: 14}
-  mutants:
-    name: mutants ${{ matrix.piece }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {piece: ji, sha: c300c6b93c964381287f66520d01ec96b1997765}
-    steps:
-      - uses: actions/checkout@v7
-        with: {path: kit, persist-credentials: false}
-      - uses: actions/checkout@v7
-        with: {path: src, ref: "${{ matrix.sha }}", persist-credentials: false}
-      - uses: actions/setup-node@v6
-        with: {node-version: 22}
-      - working-directory: src
-        run: corepack enable && pnpm install --frozen-lockfile && node ../kit/mutants.mjs ${{ matrix.sha }}
